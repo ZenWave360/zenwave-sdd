@@ -26,6 +26,7 @@ repositories must be cloned next to this one.
 | Model gap proposals | `docs/proposals/` |
 | Test data and scenario matrix | `<after test data: src/test/resources/data.sql, and what its header holds: the chains, the fixed test "now" and how tests read it (a Clock)>` |
 | Generation script | `zenwave-scripts.zw` (projects generated with ZenWave SDK) |
+| Protected files | `<generated files the project changed or removed on purpose; a regeneration never takes them (zenwave-regenerate)>` |
 
 **If `zenwave-scripts.zw` reads the models from a packaged artifact** (`@import(...)` and `classpath:/...`):
 
@@ -52,7 +53,8 @@ repositories must be cloned next to this one.
 ```bash
 # JDK and tools
 export JAVA_HOME=<jdk>
-# regenerate after a model change (the person runs it; never the orchestrator or its workers)
+# regenerate after a model change: a HITL step, by the person or assisted by zenwave-regenerate
+# (scratch worktree, --force there, merge only what the change adds); never the orchestrator or its workers
 <commands>
 # compile, and collect MapStruct warnings
 ./mvnw -q -DskipTests clean compile 2>&1 | tee target/compile.log

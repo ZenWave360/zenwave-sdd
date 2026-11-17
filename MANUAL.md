@@ -23,7 +23,8 @@ The [README](README.md) is the step by step. This is the method behind it, and t
 - **The approved baseline is read-only for the AFK loop.** Models, contracts and test data are tagged at the gate.
   An agent that finds them wrong writes a proposal and stops that task; it never edits them or codes around them.
 - **Models own structure.** A missing field, event, command or state is fixed in the model and regenerated, never
-  hand-added to generated code.
+  hand-added to generated code. Regeneration is a HITL step: the person runs it on their own or assisted by
+  `zenwave-regenerate`, never the AFK loop.
 - **Vertical slices.** Work is sliced along the paths of a flow, the happy path first (the tracer bullet), so every
   slice is testable end to end. Agents left alone slice horizontally (all entities, then all services); the board
   review is where you catch it.
@@ -41,7 +42,7 @@ The [README](README.md) is the step by step. This is the method behind it, and t
 | A new flow (existing project) | `zenwave-grill-domain`, then `zenwave-extend-models` | the new `*.zfl`, glossary entries and ADRs; then the change list and additive changes to the existing `*.zdl` | you, answering the grilling, then on the change list before it edits |
 | Challenge | `zenwave-grill-models` | model changes, ADRs, glossary entries | you |
 | Projections | ZenWave IDE plugin | diagrams, state machines, contracts | you, by looking |
-| Generate | ZenWave SDK (`zenwave-scripts.zw`) | structure, APIs, test skeletons | deterministic |
+| Generate | ZenWave SDK (`zenwave-scripts.zw`); after a model change on existing code, on your own or with `zenwave-regenerate` | structure, APIs, test skeletons; on existing code, a curated diff plus compile stubs | deterministic; you review and commit the diff |
 | Test data | `zenwave-test-data`, `zenwave-test-scenarios` | `data.sql`, JSON aggregates, scenario matrix | you approve the matrices |
 | Board | `zenwave-tasks-from-code-and-models` (code exists) / `zenwave-tasks-from-models` (none yet) | `docs/tasks.md` | you approve the slices |
 | Gate | `zenwave-gate-check` | the checklist, then your tag | you |
@@ -209,7 +210,12 @@ Found with zenwave-sdk 2.7.x Kotlin templates. Check after every generation.
 | Mappers pass `null` into non-null Kotlin parameters | unmapped fields | fix the lineage in the model, then `@Mapping` |
 
 `data.sql`, the fixtures, `DockerComposeInitializer`, the `*Impl` classes, listeners and their mappers are generated
-once: a normal regeneration keeps your edits; a forced one (`-f`) replaces them.
+once: a normal regeneration keeps your edits but skips the methods a model change adds to them (a new `@listener`);
+a forced one (`-f`) replaces them. Either way, take only what the change adds. By hand: for one class, delete it on
+a clean tree, regenerate and keep the hunks you need with `git diff`; for many, regenerate with `-f` and roll back
+what you don't want. Or let `zenwave-regenerate` do it in a scratch worktree: it sorts every file, merges the new
+methods, stubs what has no implementation yet, runs the suite and leaves the diff for you to commit. Keep the files
+your project changed on purpose (generated files you fixed or removed) in the overlay's protected list.
 
 ## 7. Linting the models
 

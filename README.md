@@ -252,7 +252,7 @@ clones, so a new session picks up from them.
 **3.3 When the model is wrong.** A worker that cannot do its task with the approved models writes a proposal in
 `docs/proposals/P-<nn>.md` (problem, evidence, options, a recommendation) and the task is blocked; the rest goes on.
 The orchestrator tells you in three lines. Resolve it with `/zenwave-grill-models` on the proposal, change the models,
-regenerate, update the test data and the board, and tag a new baseline.
+regenerate (on your own or with `/zenwave-regenerate`), update the test data and the board, and tag a new baseline.
 
 **3.4 Done.** When every task is done, every slice reviewed and the suite green, the orchestrator checks the flow
 once more against the models, archives the board to `docs/tasks/`, and tells you. Review and merge, signed:
@@ -276,6 +276,7 @@ agents in a worktree inside a container and has loop templates; the board and th
 | [zenwave-grill-domain](skills/zenwave-grill-domain/SKILL.md) | HITL | new project: interview from brief to glossary and ADRs, then a draft of every ZFL flow and ZDL model; existing project: the new flow's ZFL only |
 | [zenwave-extend-models](skills/zenwave-extend-models/SKILL.md) | HITL | existing project: takes a new ZFL flow and adds to each existing ZDL what the flow needs, change list first |
 | [zenwave-grill-models](skills/zenwave-grill-models/SKILL.md) | HITL | challenge the models; resolve proposals |
+| [zenwave-regenerate](skills/zenwave-regenerate/SKILL.md) | HITL | after a model change on existing code: regenerate in a scratch worktree, merge only what the change adds, stub the rest |
 | [zenwave-test-data](skills/zenwave-test-data/SKILL.md) | HITL | one consistent example per entity, `data.sql` and JSON |
 | [zenwave-test-scenarios](skills/zenwave-test-scenarios/SKILL.md) | HITL | a fixture chain per precondition, branch and outcome |
 | [zenwave-tasks-from-code-and-models](skills/zenwave-tasks-from-code-and-models/SKILL.md) | HITL, exit | the board when code exists, from the code and the models; the final check |
