@@ -98,7 +98,8 @@ The file should contain:
 
 Layout:
 
-- The `policies (<Entity>)` block of an entity goes right after that entity, never before it.
+- The `rules (<Entity>)` block of an entity goes right after that entity, never before it. Write `rules`, never
+  `policies`: `policies` is a deprecated alias of `rules`.
 - Every enum value carries an explicit numeric id, consecutive from 1 in the order of declaration:
   `CONFIRMED(1)`, `CANCELLED(2)`. A value added later takes the next free id; existing ids never change
   or get reused, because they may already be persisted.
@@ -380,7 +381,7 @@ Before writing each file, verify:
 - State-changing methods have `@transition` annotations.
 - Lifecycle enum values cover every state referenced by `@lifecycle` and `@transition`.
 - Every enum value has a numeric id (`CONFIRMED(1)`), consecutive within its enum, none changed or reused.
-- Each `policies (<Entity>)` block sits right after its entity.
+- Each `rules (<Entity>)` block sits right after its entity, and no model uses the deprecated `policies` keyword.
 - `withEvents` matches the outcomes declared in the flow.
 - The model id and any AsyncAPI plugin ids follow `asyncapi-naming-conventions.md`.
 - Locally owned channels and topics follow `asyncapi-naming-conventions.md`.

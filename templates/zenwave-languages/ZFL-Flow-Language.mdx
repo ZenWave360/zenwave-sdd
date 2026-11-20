@@ -63,13 +63,13 @@ flow CheckoutFlow {
     }
 
     when StartCheckout do authorizePayment {
-        service Payments.PaymentService
+        service Payments.PaymentService for (Payment)
         emits PaymentAuthorized
         emits PaymentDeclined
     }
 
     when PaymentDeclined do cancelOrder {
-        service Orders.OrderService
+        service Orders.OrderService for (Order)
         emits OrderCancelled
     }
 
@@ -101,7 +101,7 @@ Policies are the main building block of ZFL. They translate the Event Storming p
 
 ```zfl
 when OrderCreated do authorizePayment {
-    service PaymentsProcessing.PaymentsProcessingService
+    service PaymentsProcessing.PaymentsProcessingService for (Payment)
     emits PaymentAuthorized
     emits PaymentDeclined
     emits PaymentFailed
@@ -110,19 +110,46 @@ when OrderCreated do authorizePayment {
 
 The left side is the trigger. The right side is the command. The body lists the service responsible for the work and the possible outcomes.
 
+### Rules
+
+A flow can list the business rules it follows, in natural language, in one or more `rules` blocks. A block can name the aggregate its rules are about.
+
+```zfl
+flow PlaceOrderFlow {
+    rules (Order) {
+        minimumAmount "An order total must be at least 10 EUR"
+        stock-first "Stock is reserved before payment is taken"
+    }
+
+    // starts, policies and end
+}
+```
+
+Rules are not policies. A policy (`when ... do ...`) links an event to a command; a rule states business logic that the flow must respect. A `rules` block can go anywhere inside the flow, and the aggregate in parentheses is optional; it is not checked against the flow's services.
+
+A `when ... do` or `do` block names the rules it applies with `@rules(...)`, which takes one or more rule names from the same flow. A rule name containing `-` is written quoted.
+
+```zfl
+@rules(minimumAmount, "stock-first")
+when PlaceOrderRequested do placeOrder {
+    service OrdersCheckout.OrdersCheckoutService for (Order)
+    emits OrderPlaced
+}
+```
+
 ### Branches
 
 Business flows rarely have only one outcome. ZFL keeps branches explicit by naming each event that a command can emit.
 
 ```zfl
 when PaymentFailed do retryPayment {
-    service PaymentsProcessing.PaymentsProcessingService
+    service PaymentsProcessing.PaymentsProcessingService for (Payment)
     emits PaymentRetried
     emits PaymentRetryExhausted
 }
 
 when PaymentDeclined, PaymentRetryExhausted do releaseStock {
-    service CatalogProducts.CatalogProductsService
+    service CatalogProducts.CatalogProductsService for (Product)
     emits StockReleased
 }
 ```
@@ -135,7 +162,7 @@ When you want to make emission branches explicit, use `@outcome` to group relate
 
 ```zfl
 when OrderCreated do authorizePayment {
-    service PaymentsProcessing.PaymentsProcessingService
+    service PaymentsProcessing.PaymentsProcessingService for (Payment)
 
     @outcome("authorized")
     emits PaymentAuthorized, OrderUpdated
@@ -160,14 +187,14 @@ Most flow steps are modeled as event-to-command policies. Sometimes a command ne
 
 ```zfl
 when StartOrderCheckout do startOrderCheckout {
-    service OrdersCheckout.OrdersCheckoutService
+    service OrdersCheckout.OrdersCheckoutService for (Order)
     call reserveStock
     on StockReserved emits OrderCreated
     on StockUnavailable emits StockUnavailable
 }
 
 do reserveStock {
-    service CatalogProducts.CatalogProductsService
+    service CatalogProducts.CatalogProductsService for (Product)
     emits response StockReserved
     response StockUnavailable
 }
@@ -181,7 +208,7 @@ An `on` line handles one response of the `call` just before it. When the `on` an
 
 ```zfl
 when RequestBooking, RequestAssistedBooking do bookSlot {
-    service Bookings.BookingService
+    service Bookings.BookingService for (Booking)
 
     call getBookingTerms
     on SlotNotBookable response SlotNotBookable
@@ -194,13 +221,13 @@ when RequestBooking, RequestAssistedBooking do bookSlot {
 }
 
 do getBookingTerms {
-    service Facilities.FacilityCatalogService
+    service Facilities.FacilityCatalogService for (Facility)
     response BookingTermsResult
     response SlotNotBookable
 }
 
 do checkBookingHolder {
-    service Accounts.AccountService
+    service Accounts.AccountService for (Account)
     response HolderEligibleResult
     response HolderNotEligible
     response HolderBlocked
@@ -226,7 +253,7 @@ When the caller should not wait for an inline response, use `async call`.
 
 ```zfl
 when OrderCreated do authorizePayment {
-    service PaymentsProcessing.PaymentsProcessingService
+    service PaymentsProcessing.PaymentsProcessingService for (Payment)
     async call authorizePayment
 }
 
@@ -257,7 +284,7 @@ start ReservationExpired {
 }
 
 when ReservationExpired do releaseStock {
-    service CatalogProducts.CatalogProductsService
+    service CatalogProducts.CatalogProductsService for (Product)
     emits StockReleased
 }
 ```
@@ -271,7 +298,7 @@ Compensating actions can be documented with annotations. The syntax is intention
 ```zfl
 @compensates(reserveStock)
 when PaymentDeclined, PaymentRetryExhausted, ReservationExpired do releaseStock {
-    service CatalogProducts.CatalogProductsService
+    service CatalogProducts.CatalogProductsService for (Product)
     emits StockReleased
 }
 ```
@@ -290,6 +317,8 @@ end {
 
 Each key is a business-friendly outcome name. Each value is an event that marks that outcome.
 
+A flow with no `end` block, or with no `completed` outcome, is still valid: the editor gives a warning, `Flow 'Checkout' must define a 'completed' endOutcome.` An outcome that names an event the flow does not declare is an error.
+
 ## Systems
 
 The optional `systems` block connects the flow to the systems and services that own the work.
@@ -298,12 +327,12 @@ The optional `systems` block connects the flow to the systems and services that 
 systems {
     @zdl("orders-checkout-api/domain-model.zdl")
     OrdersCheckout {
-        service OrdersCheckoutService
+        service OrdersCheckoutService for (Order)
     }
 
     @zdl("payments-processing-api/domain-model.zdl")
     PaymentsProcessing {
-        service PaymentsProcessingService
+        service PaymentsProcessingService for (Payment)
     }
 }
 ```
@@ -314,7 +343,7 @@ Service references inside flow steps use the same names:
 
 ```zfl
 when OrderCreated do authorizePayment {
-    service PaymentsProcessing.PaymentsProcessingService
+    service PaymentsProcessing.PaymentsProcessingService for (Payment)
     emits PaymentAuthorized
 }
 ```
@@ -332,12 +361,12 @@ systems {
 
     @zdl("orders-checkout-api/domain-model.zdl")
     OrdersCheckout {
-        service OrdersCheckoutService
+        service OrdersCheckoutService for (Order)
     }
 
     @zdl("payments-processing-api/domain-model.zdl")
     PaymentsProcessing {
-        service PaymentsProcessingService
+        service PaymentsProcessingService for (Payment)
     }
 }
 
@@ -349,20 +378,20 @@ flow PlaceOrderFlow {
     }
 
     when StartOrderCheckout do startOrderCheckout {
-        service OrdersCheckout.OrdersCheckoutService
+        service OrdersCheckout.OrdersCheckoutService for (Order)
         call reserveStock
         on StockReserved emits OrderCreated
         on StockUnavailable emits StockUnavailable
     }
 
     do reserveStock {
-        service CatalogProducts.CatalogProductsService
+        service CatalogProducts.CatalogProductsService for (Product)
         emits response StockReserved
         response StockUnavailable
     }
 
     when OrderCreated do authorizePayment {
-        service PaymentsProcessing.PaymentsProcessingService
+        service PaymentsProcessing.PaymentsProcessingService for (Payment)
         emits PaymentAuthorized
         emits PaymentDeclined
         emits PaymentFailed
@@ -420,7 +449,7 @@ The `systems` block describes participating systems and their services.
 ```zfl
 systems {
     OrdersCheckout {
-        service OrdersCheckoutService
+        service OrdersCheckoutService for (Order)
     }
 }
 ```
@@ -462,6 +491,7 @@ Annotations decorate systems, services, starts, policies, commands, fields, and 
 @actor(Customer)
 @time("10 minutes after OrderCreated")
 @compensates(reserveStock)
+@rules(minimumAmount, "stock-first")
 ```
 
 Annotation values can be simple values, arrays, objects, or key-value pairs depending on the annotation.
@@ -509,13 +539,33 @@ Available validations:
 
 ## Flows
 
-A flow groups starts, policies, command definitions, and end states.
+A flow groups starts, policies, command definitions, rules, and end states.
 
 ```zfl
 flow <FlowName> {
-    [<start> | <when> | <do> | <end>]*
+    [<start> | <when> | <do> | <rules> | <end>]*
 }
 ```
+
+An empty flow such as `flow Booking { }` is valid, so you can name a flow first and fill it in later.
+
+## Rules
+
+```zfl
+rules [(<AggregateName>)] {
+    [<ruleName> "<text>"]*
+}
+```
+
+A rule name may contain `-`. The text is a string, on one line or several.
+
+A `when ... do` or `do` block lists the rules it applies with an annotation:
+
+```zfl
+@rules(<ruleName>[, <ruleName>]*)
+```
+
+A rule name containing `-` is written quoted: `@rules("stock-first")`.
 
 ## Starts
 
@@ -537,7 +587,7 @@ When blocks model event-to-command policies.
 [<javadoc>]
 [<annotation>*]
 when <Trigger> do <commandName> {
-    [service <SystemName>.<ServiceName>]
+    [service <SystemName>.<ServiceName> [for (<Aggregate>, ...)]]
     [call <commandName>]
     [async call <commandName>]
     [on <EventName>[, <EventName>]* call <commandName>]
@@ -567,21 +617,25 @@ Do blocks define commands that can be called directly or documented independentl
 
 ```zfl
 do reserveStock {
-    service CatalogProducts.CatalogProductsService
+    service CatalogProducts.CatalogProductsService for (Product)
     emits response StockReserved
     response StockUnavailable
 }
 ```
 
+A `do` block that no `when … do` triggers and no `call` or `on … call` calls is valid, and the editor gives a warning: `Action 'reserveStock' is never triggered nor called.` The diagrams draw it on its own, with no arrow into it.
+
 ## Service References
 
-Service references connect a flow command to the service that owns it.
+Service references connect a flow command to the service that owns it, and can optionally name the aggregates the service works with using `for (...)`.
 
 ```zfl
-service OrdersCheckout.OrdersCheckoutService
+service OrdersCheckout.OrdersCheckoutService for (Order)
 ```
 
-Inside a `systems` block, services can optionally declare the aggregates they work with.
+The `service` line is optional. A command without it is valid, and the editor gives a warning: `Action 'bookSlot' does not declare a service.` The diagrams draw such a command by its system or its name.
+
+The `for (...)` clause is optional, both in flow commands and inside a `systems` block, and accepts several aggregates.
 
 ```zfl
 service CatalogProductsService for (Product, StockReservation)

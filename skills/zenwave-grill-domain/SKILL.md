@@ -94,8 +94,10 @@ Never overwrite a model that exists without the person's say.
   commands; a policy whose owner is still undecided leaves `service` out;
 - the `start`s with their actors and payload fields, the policies, `call`s and `response`s, `@outcome` and `@failure`
   branches, `@compensates`, `@time`, and the `end` outcomes;
-- each business rule in the doc comment of its policy, in the language of the glossary, with the glossary's
-  identifiers for every command and event.
+- each business rule of the flow in a `rules` block inside the flow, `rules (<Aggregate>)` when it is about one
+  aggregate, with a short name and its text in the language of the glossary, with the glossary's identifiers for
+  every command and event; the policy that applies a rule carries `@rules(<name>, ...)`. A rule is not a policy:
+  a policy is `when <event> do <command>`.
 
 **Then one ZDL per bounded context.** Apply [modeling-rules.md](references/zenwave-languages/modeling-rules.md) to
 every system of every flow, in the project's shape only (follow `examples/<shape>/`), and

@@ -21,7 +21,7 @@ A domain specific language (DSL) for modeling Event-Driven microservices.
 
 ### What is ZenWave Domain Language
 
-Inspired by JHipster JDL, ZDL is a language for describing DDD Bounded Contexts, including domain entities and their relationships, services, commands, events and business policies... for Event-Driven Architectures.
+Inspired by JHipster JDL, ZDL is a language for describing DDD Bounded Contexts, including domain entities and their relationships, services, commands, events and business rules... for Event-Driven Architectures.
 
 It's designed to be compact, readable and expressive. Business friendly, developer friendly, and machine friendly.
 
@@ -145,17 +145,17 @@ relationship OneToMany {
 }
 ```
 
-#### Policies
+#### Rules
 
-Policies are business rules expressed in natural language. They can be associated with a particular aggregate and then referenced with the `@policy(policy_code)` annotation.
+Rules are business rules expressed in natural language. They can be associated with a particular aggregate and then referenced from service commands with the `@rules(ruleName)` annotation.
 
 ```zdl
-policies (Order) {
+rules (Order) {
     orderNumberUnique "orderNumber must be unique"
 }
 
-policies {
-    shipedOrdersCanNotBeCancelled "Shipped orders can not be cancelled"
+rules {
+    shippedOrdersCanNotBeCancelled "Shipped orders can not be cancelled"
 }
 ```
 
@@ -228,7 +228,7 @@ Contains the actual domain model declarations:
 - **`services`** - Business operations and commands, also supporting lifecycle state machines
 - **`inputs/outputs`** - Data transfer objects
 - **`events`** - Domain events
-- **`policies`** - Business rules and policies
+- **`rules`** - Business rules
 
 ### Structure Rules
 - Files can be split into plugin configuration (`.zw`) and model configuration (`.zdl`)
@@ -242,7 +242,7 @@ Contains the actual domain model declarations:
 [<config>]
 [<apis>]
 
-[<entity> | <enum> | <aggregate> | <policies> | <service> | <input> | <output> | <event>]*
+[<entity> | <enum> | <aggregate> | <rules> | <service> | <input> | <output> | <event>]*
 ```
 
 <Image alt="ZenWave Domain Model Language - Blocks" src="/images/zdl-blocks.light.png" />
@@ -578,17 +578,18 @@ CRUD commands may emit any domain events.
 
 Command parameter type can be an aggregate entity or an input type. In some cases, and depending on configured settings, ZenWave SDK may generate input dtos even if entity types are used, following hexagonal/clean/onion architecture principles.
 
-### Business Policies
+### Business Rules
 
-Policies documents business decisions and rules. They can be associated with a particular aggregate and then referenced with the `@policy(policy_code)` annotation.
+Rules document business decisions in natural language. They can be associated with a particular aggregate and then referenced from service commands with the `@rules(ruleName, ...)` annotation, which takes one or more rule names. A rule name containing `-` is written quoted: `@rules("stock-first")`.
 
 ```zdl
-policies (Customer) {
-  policy001 "Describe here the content of this business rule"
+rules (Customer) {
+  customerEmailUnique "Customer email must be unique"
+  customerMustBeAdult "Customers must be at least 18 years old"
 }
 
 service CustomerService for (Customer) {
-    @policy(policy001)
+    @rules(customerEmailUnique, customerMustBeAdult)
     createCustomer(Customer) Customer withEvents CustomerUpdated
 }
 ```
