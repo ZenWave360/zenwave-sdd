@@ -228,18 +228,20 @@ failed. The skills call it through `.zenwave/bin/lint-zdl.sh` (installed by `ins
 
 How a flow becomes ZDL (one model per bounded context, commands, events, `@calls`, multi-response results, lifecycles,
 and `@asyncapi` or `@listener` by deployment shape) lives in `templates/zenwave-languages/modeling-rules.md`, with the
-id and topic conventions next to it. It came from the first skill of this repository, `zfl-to-zdl`, a scaffold generator
-that `zenwave-grill-domain` and `zenwave-extend-models` replaced: the first writes the models from the decisions of the
+id and topic conventions next to it, both fetched from zenwave360.io (edited in the site repository, under
+`src/content/languages/zdl/`). It came from the first skill of this repository, `zfl-to-zdl`, a scaffold generator that
+`zenwave-grill-domain` and `zenwave-extend-models` replaced: the first writes the models from the decisions of the
 grilling; the second takes a decided ZFL flow and brings the existing ZDL up to it, change list first.
 
 ## 8. Developing zenwave-sdd
 
 - Shared formats live in `templates/` and are copied into each skill's `references/` (skills are installed one by
   one): `scripts/sync-references.sh` after editing them, `--check` in CI.
-- `scripts/update-references.sh` refreshes the third-party and ZenWave material by copying the latest versions:
-  Matt Pocock's `grilling` (from GitHub), the ZFL and ZDL docs pages (`ZenWave360.github.io`), the grammars
-  (`dsl-kotlin`) and the Arcadia Editions examples (one flow; orders and payments in both shapes). Then it syncs them
-  into the skills. Review `git diff` before committing.
+- `scripts/update-references.sh` refreshes the third-party and ZenWave material by fetching the latest versions:
+  Matt Pocock's `grilling` (from GitHub); from zenwave360.io (`SITE_URL`, a local build works too) the generated ZFL and
+  ZDL references for agents and their sources (grammars, modeling rules, lint guide, naming conventions); and the
+  Arcadia Editions examples (one flow; orders and payments in both shapes). Then it syncs them into the skills. The
+  language material is edited in the site repository, never here. Review `git diff` before committing.
 - `bin/lint-zdl.sh` and `bin/check-board.sh` are installed into projects as `.zenwave/bin/`. The board checker
   validates the format and the graph of a board; try it on any `docs/tasks.md`.
 - The bash engine of earlier versions is at the tag `archive/zw-afk-engine`.

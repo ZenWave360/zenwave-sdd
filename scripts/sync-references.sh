@@ -22,6 +22,12 @@ sync_folder() { # sync_folder <name> <skill>
   local f
   while IFS= read -r f; do sync_file "templates/$1/$f" "$2/references/$1/$f"; done \
     < <(cd "templates/$1" && find . -type f | sed 's#^\./##')
+  # A file removed from templates/ goes from the copies too.
+  [[ -d "$2/references/$1" ]] || return 0
+  while IFS= read -r f; do
+    [[ -f "templates/$1/$f" ]] && continue
+    if $check; then echo "stale: $2/references/$1/$f"; status=1; else rm "$2/references/$1/$f"; fi
+  done < <(cd "$2/references/$1" && find . -type f | sed 's#^\./##')
 }
 
 for skill in skills/*/; do
