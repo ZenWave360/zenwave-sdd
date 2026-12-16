@@ -356,7 +356,7 @@ Services follow this structure:
 service <service name> for (<aggregate>[,<aggregate>]*)] {
   [<command javadoc>]
   [<command annotation>*]
-  <command name>([<id>], [<CommandInput>]) [<CommandOutput>] [withEvents <DomainEvent>*]
+  <command name>([<id>], [<CommandInput>]) [<CommandOutput>] [| <Error>]* [withEvents <DomainEvent>*]
 }
 ```
 
@@ -378,6 +378,8 @@ Service commands resemble Java methods but have important differences. They supp
 - Can be any `entity` or `output` type, or omitted entirely
 - If an entity type, indicates the entity will be created or updated
 - Can be marked optional with `?` if the command may not return output
+- Can be a standard field type (`Long`, `Boolean`, `String`, `BigDecimal`...) or a `Blob` (since 2.11.0)
+- Can be followed by the errors the command may end with: `Payment | VoidFailed | PaymentNotFound` (since 2.11.0, see [Command Results](#command-results))
 
 **Events:**
 
@@ -406,6 +408,47 @@ entity CustomerOrder {}
 input AttachmentFileInput {}
 output AttachmentFileOutput {}
 ```
+
+#### Command Results
+
+Since ZenWave SDK 2.11.0, a command declares what it returns and the errors it can end with, in its return union:
+
+```zdl
+output VoidFailed {
+    reason String
+    retryable Boolean
+}
+
+@rest("/payments")
+service PaymentService for (Payment) {
+
+    @post(path: "/{paymentId}/void", errors: { VoidFailed: 409, PaymentNotFound: 404 })
+    @commitOn(VoidFailed)
+    @success(to: VOIDED, returns: Payment, events: PaymentVoided)
+    @failure(to: VOID_FAILED, error: VoidFailed, events: PaymentVoidFailed)
+    @failure(error: PaymentNotFound)
+    @transition(from: [AUTHORIZED, CAPTURE_FAILED], to: [VOIDED, VOID_FAILED])
+    voidPayment(id, VoidPaymentInput) Payment | VoidFailed | PaymentNotFound withEvents [PaymentVoided | PaymentVoidFailed]
+
+    @delete("/{paymentId}")
+    cancel(id) void | NotCancellable
+
+    @get("/count")
+    count() Long
+
+    @get("/{paymentId}/receipt")
+    receipt(id) Blob
+}
+```
+
+- **Errors.** Every name after the first type in the union is an error. An error with an `output` of the same name (`VoidFailed` above) carries that data; any other error (`PaymentNotFound`, `NotCancellable`) carries only a message. A command with no result writes `void` before its errors: `cancel(id) void | NotCancellable`.
+- **`@commitOn(Error, ...)`.** The transaction commits when one of these errors is thrown; every other error rolls back.
+- **`@success` / `@failure`.** Describe the outcome branches (target state, result, error, events). They are for checks and diagrams only: generators do not read them, so adding or removing outcomes never changes generated files.
+- **Primitive returns.** Commands can return standard field types (`Long`, `Boolean`, `String`, `BigDecimal`...), with no mapper call.
+- **Blob returns.** A `Blob` is returned as `byte[]` (`ByteArray` in Kotlin) and served by the REST controller as a binary download.
+- **HTTP status.** `errors: { VoidFailed: 409 }` on the HTTP annotation sets the status of each error response; the default is 422. See [REST APIs](https://www.zenwave360.io/docs/zenwave-sdk/exposing-a-rest-api.md#command-errors-and-problem-details).
+
+The backend generators create one `<Error>Exception` class per distinct error, and the REST adapters return each error as Problem Details. See [Backend Application Default](https://www.zenwave360.io/zenwave-sdk/plugins/backend-application-default.md#command-results-errors).
 
 #### Service CRUD Commands
 
@@ -630,33 +673,36 @@ For code generators, programming agents, and tools that need the exact language 
 
 ZDL accepts any annotation name: it is the SDK plugins that interpret them. These are the annotations that ZenWave SDK and these docs use.
 
-| Annotation                                     | On                               | Meaning                                                                                                                                        |
-| ---------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@aggregate`                                   | entity                           | Aggregate root. It gets a repository, and services act on it.                                                                                  |
-| `@embedded`                                    | entity                           | No id, no version and no repository: stored inside its owner (JPA embedded, MongoDB nested object).                                            |
-| `@vo`                                          | entity                           | Value object: no id, no version and no persistence annotations.                                                                                |
-| `@auditing`                                    | entity                           | Adds `createdDate`/`createdBy` and `lastModifiedDate`/`lastModifiedBy`.                                                                        |
-| `@abstract`                                    | entity                           | Abstract base of a class hierarchy.                                                                                                            |
-| `@extends(Entity)`                             | entity                           | Extends another entity (Java class extension).                                                                                                 |
-| `@copy(Type)`                                  | entity, input, output, event     | Copies the fields of another type, without inheritance.                                                                                        |
-| `@skip`                                        | entity, enum                     | Not generated, e.g. a base type used only by `@copy`.                                                                                          |
-| `@input`                                       | enum                             | Generates the enum in the input package.                                                                                                       |
-| `@inline`                                      | input                            | Expands the input fields into the parameters of the generated command method.                                                                  |
-| `@json`                                        | field                            | Field stored as JSON.                                                                                                                          |
-| `@transient`                                   | field                            | Not persisted (`@Transient`).                                                                                                                  |
-| `@lifecycle(field: f, initial: S)`             | aggregate, aggregate root entity | State machine over the enum field `f`, starting at `S`. See [Lifecycle and Transitions](#lifecycle-and-transitions).                           |
-| `@transition(from: S, to: T)`                  | command                          | Allowed source state(s) and target state. `from` may be a list, and is omitted on the creation command.                                        |
-| `@rules(ruleA, ruleB)`                         | command                          | The [rules](#rules) the command applies.                                                                                                       |
-| `@invariant`                                   | rule                             | A rule that always holds. See [Rules](#rules).                                                                                                 |
-| `@rest("/path")`                               | service                          | Base path of the REST adapter that exposes the service.                                                                                        |
-| `@get`, `@post`, `@put`, `@delete` `("/path")` | command                          | HTTP method and path of the command in that REST adapter.                                                                                      |
-| `@paginated`                                   | command                          | The command returns a page of results.                                                                                                         |
-| `@async("executorName")`                       | command                          | Generates an asynchronous method plus a `...Sync` one.                                                                                         |
-| `@fileupload`, `@filedownload("field")`        | command                          | File upload or download over REST.                                                                                                             |
-| `@asyncapi({ channel: "...", topic: "..." })`  | event                            | Channel and topic the event is published to.                                                                                                   |
-| `@asyncapi(api: XApi, channel: "...")`         | command                          | Microservices: the command consumes an event from that channel of the `asyncapi client` API `XApi`. Omit `api` for an event of the same model. |
-| `@listener(zdl: XZdl, event: EventName)`       | command                          | Modulith: the command consumes an in-process event of the `zdl client` model `XZdl`. Omit `zdl` for an event of the same model.                |
-| `@calls(zdl: XZdl, command: Service.command)`  | command                          | The command calls a command of another model synchronously and waits for its answer. Omit `zdl` for a command of the same model.               |
+| Annotation                                                               | On                               | Meaning                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@aggregate`                                                             | entity                           | Aggregate root. It gets a repository, and services act on it.                                                                                                                                                                       |
+| `@embedded`                                                              | entity                           | No id, no version and no repository: stored inside its owner (JPA embedded, MongoDB nested object).                                                                                                                                 |
+| `@vo`                                                                    | entity                           | Value object: no id, no version and no persistence annotations.                                                                                                                                                                     |
+| `@auditing`                                                              | entity                           | Adds `createdDate`/`createdBy` and `lastModifiedDate`/`lastModifiedBy`.                                                                                                                                                             |
+| `@abstract`                                                              | entity                           | Abstract base of a class hierarchy.                                                                                                                                                                                                 |
+| `@extends(Entity)`                                                       | entity                           | Extends another entity (Java class extension).                                                                                                                                                                                      |
+| `@copy(Type)`                                                            | entity, input, output, event     | Copies the fields of another type, without inheritance.                                                                                                                                                                             |
+| `@skip`                                                                  | entity, enum                     | Not generated, e.g. a base type used only by `@copy`.                                                                                                                                                                               |
+| `@input`                                                                 | enum                             | Generates the enum in the input package.                                                                                                                                                                                            |
+| `@inline`                                                                | input                            | Expands the input fields into the parameters of the generated command method.                                                                                                                                                       |
+| `@json`                                                                  | field                            | Field stored as JSON.                                                                                                                                                                                                               |
+| `@transient`                                                             | field                            | Not persisted (`@Transient`).                                                                                                                                                                                                       |
+| `@lifecycle(field: f, initial: S)`                                       | aggregate, aggregate root entity | State machine over the enum field `f`, starting at `S`. See [Lifecycle and Transitions](#lifecycle-and-transitions).                                                                                                                |
+| `@transition(from: S, to: T)`                                            | command                          | Allowed source state(s) and target state. `from` may be a list, and is omitted on the creation command.                                                                                                                             |
+| `@rules(ruleA, ruleB)`                                                   | command                          | The [rules](#rules) the command applies.                                                                                                                                                                                            |
+| `@commitOn(ErrorA, ErrorB)`                                              | command                          | Errors of the return union that commit the transaction instead of rolling it back. See [Command Results](#command-results).                                                                                                         |
+| `@success(...)`, `@failure(...)`                                         | command                          | Outcome branches, for checks and diagrams only: generators do not read them. See [Command Results](#command-results).                                                                                                               |
+| `@invariant`                                                             | rule                             | A rule that always holds. See [Rules](#rules).                                                                                                                                                                                      |
+| `@rest("/path")`                                                         | service                          | Base path of the REST adapter that exposes the service.                                                                                                                                                                             |
+| `@get`, `@post`, `@put`, `@delete` `("/path")`                           | command                          | HTTP method and path of the command in that REST adapter. `errors: { Error: 409 }` sets the HTTP status of each error (default 422).                                                                                                |
+| `@paginated`                                                             | command                          | The command returns a page of results.                                                                                                                                                                                              |
+| `@async("executorName")`                                                 | command                          | Generates an asynchronous method plus a `...Sync` one.                                                                                                                                                                              |
+| `@fileupload`, `@filedownload("field")`                                  | command                          | File upload or download over REST.                                                                                                                                                                                                  |
+| `@ui("/path")`, `@ui(onSuccess: ..., onFailure: ...)`, `@widget("kind")` | service, command, field          | Experimental, not part of the language: annotations that the example full-stack template sets read to generate a UI. See [Full-Stack Self-Contained Systems](https://www.zenwave360.io/docs/zenwave-sdk/self-contained-systems.md). |
+| `@asyncapi({ channel: "...", topic: "..." })`                            | event                            | Channel and topic the event is published to.                                                                                                                                                                                        |
+| `@asyncapi(api: XApi, channel: "...")`                                   | command                          | Microservices: the command consumes an event from that channel of the `asyncapi client` API `XApi`. Omit `api` for an event of the same model.                                                                                      |
+| `@listener(zdl: XZdl, event: EventName)`                                 | command                          | Modulith: the command consumes an in-process event of the `zdl client` model `XZdl`. Omit `zdl` for an event of the same model.                                                                                                     |
+| `@calls(zdl: XZdl, command: Service.command)`                            | command                          | The command calls a command of another model synchronously and waits for its answer. Omit `zdl` for a command of the same model.                                                                                                    |
 
 `@rest`, `@asyncapi` and the HTTP method annotations document how commands are exposed, and some plugins generate draft OpenAPI and AsyncAPI definitions from them. The API definitions remain the source of truth for the outside world.
 
@@ -1294,17 +1340,37 @@ Before writing a ZDL file, verify:
 
 ## Lint rules
 
+The ZenWave editor checks ZDL as you type. From the command line, for terminals, agents and CI, the `Lint` plugin of ZenWave SDK (2.8.0 or newer) checks one ZDL file per run:
+
+```shell
+jbang zw -p Lint zdlFile=<file.zdl> [format=text|json|sarif] [output=<file>] [strict=true] [root=<dir>] [linters=<Linter,...>]
+```
+
+| Option    | Meaning                                                                                                     |
+| --------- | ----------------------------------------------------------------------------------------------------------- |
+| `zdlFile` | The ZDL file to check.                                                                                      |
+| `format`  | `text` (default), `json` or `sarif`. Text lines read `file:line:column: severity ruleId message`.           |
+| `output`  | Write the report to this file, UTF-8, instead of stdout.                                                    |
+| `strict`  | `true` fails on warnings too, not only on errors.                                                           |
+| `root`    | Base directory of the file paths in the report. Defaults to the working directory.                          |
+| `linters` | The checks to run, in order. It replaces the default set: `ZdlProblems,ZdlReferences,ZdlCalls,ZdlListener`. |
+
+Exit codes: `0` no findings that fail, `1` errors (or warnings with `strict=true`), `2` the tool failed. Run `jbang zw -p Lint -h` for every option.
+
+The lint checks ZDL only. ZFL files are checked by the editor: see the [ZFL page](https://www.zenwave360.io/docs/event-driven-design/zenwave-flow-language.md#editor-checks).
+
 ### Linting ZDL
 
 The judge of what you write. Run it on every ZDL you create or change, and read its answer before anything else:
 
 ```bash
-bash .zenwave/bin/lint-zdl.sh --strict <file.zdl|dir>...
+jbang zw -p Lint zdlFile=<file.zdl> format=json strict=true
 ```
 
-(`jbang zw -p Lint zdlFile=<file> format=json strict=true` for one file; the script runs it for each, with the real
-path, because `zdl client` references resolve relative to the ZDL file.) It needs a `jbang zw` build that includes the
-`Lint` plugin (zenwave-sdk 2.8.0 or newer). Reports go to `target/zdl-lint/<name>.json`.
+It is the `Lint` plugin of ZenWave SDK (2.8.0 or newer), one ZDL file per run. Run it from the directory of the project,
+with the real path of the file, because `zdl client` references resolve relative to the ZDL file. In a zenwave-sdd
+project, `bash .zenwave/bin/lint-zdl.sh --strict <file.zdl|dir>...` runs it for each file and writes the reports to
+`target/zdl-lint/<name>.json`.
 
 Read the result like this:
 
@@ -1327,7 +1393,173 @@ Rule ids: `zdl.syntax`, `zdl.parser`, `zdl.transition-state`, `zdl.lifecycle-ini
 `zdl.unknown-type|event|input|output|aggregate`, `zdl.semantic`, `zdl.reference-unresolved`, `zdl.calls-command`,
 `zdl.listener-event`, `zdl.mixed-event-binding`, `zdl.data-lineage`.
 
-The lint checks the ZDL files. It does not check the ZFL; read the flow against the ZFL guide and the example.
+The lint checks the ZDL files. It does not check the ZFL: the ZenWave editor checks ZFL files, and the ZFL page lists
+those checks. Without the editor, read the flow against the ZFL guide and the example.
+
+## Experimental: full-stack and self-contained systems
+
+> Not part of the language. `@ui` and `@widget` are annotations that the example template sets read, to show how a generator can build full-stack DDD as Code from the current ZDL. They are not the canonical way to define UIs: use them only when the project generates its UI with those template sets, or with a fork of them.
+
+From [Full-Stack Self-Contained Systems](https://www.zenwave360.io/docs/zenwave-sdk/self-contained-systems.md):
+
+### Documenting a UI in ZDL
+
+The UI syntax is `@ui` on a service, with its base path, `@ui(onSuccess, onFailure)` on a command, to say where it goes next, and an optional `@widget` on a field. The rest comes from what the model already says:
+
+```zdl
+enum Plan { BASIC, PRO, TEAM }
+enum SubscriptionStatus { ACTIVE, PAUSED, CANCELLED }
+
+@aggregate
+@lifecycle(field: status, initial: ACTIVE)
+entity Subscription {
+    customerEmail String required maxlength(254)
+    plan Plan required
+    startDate LocalDate required
+    resumeOn LocalDate
+    status SubscriptionStatus required
+}
+
+input SubscribeInput {
+    customerEmail String required maxlength(254)
+    plan Plan required
+    startDate LocalDate required
+}
+
+input PauseInput {
+    resumeOn LocalDate required
+}
+
+input CancelInput {
+    @widget("textarea") reason String required maxlength(500)
+}
+
+@ui("/subscriptions")
+service SubscriptionService for (Subscription) {
+    @transition(to: ACTIVE)
+    createSubscription(SubscribeInput) Subscription
+
+    @transition(from: ACTIVE, to: PAUSED)
+    pauseSubscription(id, PauseInput) Subscription
+
+    @transition(from: PAUSED, to: ACTIVE)
+    resumeSubscription(id) Subscription
+
+    @transition(from: [ACTIVE, PAUSED], to: CANCELLED)
+    cancelSubscription(id, CancelInput) Subscription
+
+    getSubscription(id) Subscription?
+
+    @paginated
+    listSubscriptions() Subscription[]
+}
+```
+
+The full model is in the examples repository: [models/subscriptions](https://github.com/ZenWave360/zenwave-sdk-template-examples/blob/main/models/subscriptions/zenwave-model.zdl).
+
+From this model a UI generator can produce:
+
+- **A list page** at `/subscriptions`, paged, from `listSubscriptions`.
+- **A detail page** at `/subscriptions/{id}`, from `getSubscription`, showing the current status.
+- **A create form**, from `SubscribeInput`: an email field, a select for `plan` (an enum) and a date picker for `startDate`, all required, with their error messages.
+- **Pause**: a button that opens a form asking for `resumeOn`.
+- **Resume**: a button with a confirmation, since the method has no input.
+- **Cancel**: a button that opens a form with a textarea for the `reason`.
+- **Actions by state**, from `@lifecycle` and `@transition`: an active subscription shows Pause and Cancel, a paused one shows Resume and Cancel, a cancelled one shows no actions.
+- **The controllers** behind all of it: one endpoint per form post, bound to the service method and its input.
+
+The general rules:
+
+| In the ZDL                                                               | In the UI                                                                |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `@ui("/path")` on a service                                              | the service has a UI, under that path                                    |
+| aggregate the service is `for`                                           | list page and detail page                                                |
+| method with an input (`createX(XInput)`, `updateX(id, XInput)`)          | form (see [the create rule](#the-create-rule))                           |
+| method with `id` and another input (`pauseSubscription(id, PauseInput)`) | action on the detail page: a button, plus a form if the input has fields |
+| method with `id` and no input                                            | action button with a confirmation                                        |
+| `@lifecycle(field: status, initial: ...)` on the aggregate               | the status shown on list and detail pages                                |
+| `@transition(from: ..., to: ...)`                                        | the action shows only when the entity is in one of the `from` states     |
+| `@paginated`, list or `Page` return types                                | pager                                                                    |
+| field type, enum                                                         | kind of control: text, number, date, checkbox, select                    |
+| `@widget("textarea")`                                                    | overrides the kind of control                                            |
+| validations: `required`, `min`/`max`, `minlength`/`maxlength`, `pattern` | constraint attributes and error messages                                 |
+| array of value objects                                                   | repeatable rows, bounded by its validations                              |
+| `@naturalId`                                                             | key in the URL instead of the technical id                               |
+
+Without `@get`, `@post`, `@put` or `@delete`, a method without input that returns something is a query (GET); any other method, or one with `@transition`, is a command (POST). After a command, the UI redirects to the form page of the entity it returns, or to the list if it returns nothing. A command can choose another page with [`@ui(onSuccess, onFailure)`](#where-a-command-goes-next).
+
+The server stays the authority: the UI hides the actions the current state does not allow, and the service still rejects them.
+
+#### The create rule
+
+The UI treats a method as a create when it meets all three conditions:
+
+- it has no `id`;
+- it takes one parameter, either the entity itself or an input;
+- it returns the aggregate, not a list.
+
+For such a method the UI generates:
+
+- the page `GET <ui>/new`, with its form;
+- the submit `POST <ui>`;
+- after success, a redirect to the detail page of what was just created.
+
+If the parameter is the entity, the form is the same as the edit form. If it is an input, it has its own form.
+
+**Name it `create<Entity>`.** The UI recognizes a create by its shape, whatever its name. But the service that the SDK generates implements the save only when the name is exactly `create<Entity>`, for example `createSubscription`. With any other name, such as `subscribe`, the method body is left with a TODO and the create returns the entity without an id. So the convention is:
+
+- the method is called `create<Entity>`;
+- the domain language stays in the input type (`SubscribeInput`) and in `@transition(to: ACTIVE)`. Creating an aggregate is its factory, not CRUD.
+
+```zdl
+@transition(to: ACTIVE)
+createSubscription(SubscribeInput) Subscription
+```
+
+**UI texts.** If the name starts with `create`, the button says `New <entity>` and the success message `<Entity> created`. With another name, the UI uses the method name in natural language, for example "Subscribe: done".
+
+#### Where a command goes next
+
+`@ui(onSuccess, onFailure)` on a command decides the page it goes to after running: a create, an edit, an action or a delete. Without the annotation, the default holds: redirect to the detail page if the command returns the aggregate, and to the list if not.
+
+```zdl
+@ui(onSuccess: "paymentDetails", onFailure: { VoidFailed: "paymentDetails", PaymentNotFound: "redirect:paymentsList" })
+voidPayment(id, VoidPaymentInput) Payment | VoidFailed | PaymentNotFound
+```
+
+**Page names.** They follow a convention and are not declared anywhere:
+
+- `<instancePlural>List` is the list, for example `paymentsList`. It requires the service to have a list method.
+- `<instance>Details` is the detail of an id, which is the form page, for example `paymentDetails`. It requires a get method.
+
+**Redirect or forward.**
+
+- `"redirect:<page>"` redirects to that page. The message is shown as `message` if the command succeeded, and as `error` if it failed.
+- `"<page>"` without a prefix forwards: the page is rendered in the same request, with the message included.
+
+**onFailure.**
+
+- Each key is an error of the method's result type, for example `VoidFailed` in `Payment | VoidFailed`.
+- Each error has its own `catch` in the controller, before the generic one. Errors that are not listed follow the default: an error message and back to the detail page.
+- Using `<instance>Details` in a failure requires the method to have an `id`.
+
+**Validation.** Generation fails with a clear message when:
+
+- a page is unknown;
+- an error is not one of the method's;
+- a page does not exist in that service, such as the list when there is no list method.
+
+### The stable parts
+
+Each part derives from a name in the model, so it survives translations, copy changes and a full redesign of the page.
+
+- **Controllers.** One endpoint per form post and per list, bound to the service method. The method's input is the form object, and its validations run on the server.
+- **Controls.** Every form, control, error and action gets an id built from the model: `subscription-service.create-subscription` for the form, `create-subscription.customer-email` for a control, `create-subscription.customer-email.error` for its error. Tests, Figma handoffs and translations use these ids. The input `name` follows your framework's binding rules (`customerEmail`, or `items[0].quantity` for a row, in Spring), so the post maps to the input type without glue code.
+- **i18n files.** The same ids are the message keys. Generate one bundle with every key and a default text from the field name ("Customer email"), and keep the translations your team writes in a second bundle that the generator never touches. A renamed field then shows up as a missing translation, not as a broken page.
+
+The id grammar and the i18n bundles are described in [UI conventions](https://github.com/ZenWave360/zenwave-sdk-template-examples/blob/main/UI-CONVENTIONS.md), a proposal for any stack. The example template sets below implement the controllers, lists, forms, actions and transitions by state; the ids and the i18n bundles are not implemented in them yet.
+
+Example models: [zenwave-sdk-template-examples/models](https://github.com/ZenWave360/zenwave-sdk-template-examples/tree/main/models): `subscriptions` (lifecycle and transitions), `ui-controls` (every kind of control, `@widget`), `payments-command-outcomes` (`@ui(onSuccess, onFailure)`).
 
 ## Full example
 

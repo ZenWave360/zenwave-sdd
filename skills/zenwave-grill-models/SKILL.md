@@ -55,6 +55,12 @@ Read every model together and build the list of findings. For each flow path (fr
 - **Repetition and concurrency**: redelivered events, two actors on the same resource, a retry that races a timer.
 - **Contracts**: OpenAPI and AsyncAPI agree with the ZDL services and events; an asynchronous flow lets the actor see
   its outcome.
+- **UI** (only for services with `@ui`; experimental, see the [full-stack section](references/zenwave-languages/ZDL-for-agents.md#experimental-full-stack-and-self-contained-systems)): a create not named
+  `create<Entity>` (its generated body is a TODO and it returns the entity without an id); a service with no get or no
+  list method, which the pages need; an `onSuccess` or `onFailure` page that does not exist in the service
+  (`<plural>List` needs a list method, `<instance>Details` a get method and, in a failure, an `id`); an `onFailure`
+  key that is not an error of the method's result; an action no state of its `@transition` reaches, or one available
+  in every state; a long text field without `@widget("textarea")`.
 - **Language**: identifiers missing from the glossary, glossary terms missing from the models, synonyms the glossary
   says to avoid.
 - **Decisions**: anything that contradicts an ADR.

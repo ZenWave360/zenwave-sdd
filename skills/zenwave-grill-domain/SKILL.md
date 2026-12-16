@@ -52,6 +52,7 @@ Walk these branches. Each answer opens the next ones; the order is a guide, not 
 5. **Deployment shape**: microservices (one repository per context, Kafka and AsyncAPI) or a modulith (modules,
    in-process events). It decides the ZDL annotations; an ADR records it. Also: the organization prefix for ids and
    packages, the persistence, and where the models will live (this repository, a sibling one, a packaged artifact).
+   And whether the project generates a UI from the models (branch 14): an ADR records it.
 6. **Synchronous or not**: a `call` when the answer is needed inside the same step, an event when a failure there must
    not fail this step. Where a transaction must span two aggregates, decide which.
 7. **Compensations**: after each side effect (stock reserved, payment authorized), what undoes it on each later
@@ -63,6 +64,18 @@ Walk these branches. Each answer opens the next ones; the order is a guide, not 
 11. **Rules and limits**: invariants, who enforces them, the numbers (capacities, windows, retry counts).
 12. **Concurrency and repetition**: two actors on the last place, the same event delivered twice.
 13. **Data**: personal data, retention, erasure; what each context may keep.
+14. **UI** (only when branch 5 decided the project generates one; experimental, see the
+    [full-stack section](references/zenwave-languages/ZDL-for-agents.md#experimental-full-stack-and-self-contained-systems) and ask nothing about it otherwise). Per service that has a UI:
+    - its base path, and which commands the person sees as a **create** (no id, one parameter, returns the aggregate:
+      named `create<Entity>`), as an **action** on an entity (`id`, and an input if it asks for data), or as neither;
+    - the states in which each action is available (the `from` of its `@transition`): an action nobody can reach, or
+      one shown in every state, is a missing decision;
+    - where each command lands after it runs, and after each business error it can return: the default (the detail
+      page, or the list when nothing is returned) or somewhere else;
+    - the form: which fields are asked, which are required and their limits, which need more than the default control
+      (a long text is a `@widget("textarea")`);
+    - the list: how it is searched (the criteria input), whether it pages, and what it shows (the status);
+    - the key the URL uses: the technical id or a `@naturalId`.
 
 ## Summary of the domain
 
@@ -108,6 +121,11 @@ topics in microservices:
   rules that were decided, and nothing that was not: a field the flow needs and nobody decided goes back to the person
   as a question, and the draft says so in a doc comment marked `TODO(question)`;
 - the services with their commands, inputs, outputs and `withEvents`; `@transition` for every state change;
+- when branch 14 applies: `@ui("/path")` on each service with a UI, the creates named `create<Entity>` (the SDK
+  implements the save only with that name; the domain language stays in the input type and the `@transition`), a
+  get and a list method for every service (the pages need them), `@widget` where decided, and `@ui(onSuccess,
+  onFailure)` only where the default is not what the person decided. Follow the
+  [full-stack section](references/zenwave-languages/ZDL-for-agents.md#experimental-full-stack-and-self-contained-systems) and its `subscriptions` example;
 - the events, and the consumers and synchronous calls in the shape's annotations (`@asyncapi` or `@listener`,
   `@calls`), with the `apis` entries they need;
 - the data lineage of every event-triggered command: every required input field exists in the triggering event, or is

@@ -56,6 +56,10 @@ have:
 - **Aggregates and entities**: new entities, new fields on existing ones, new enum values.
 - **Lifecycles**: new states and `@transition`s the flow's outcomes imply.
 - **Compensations and timers**: the commands behind `@compensates` and `@time`.
+- **UI**, only if the context's services have `@ui` (experimental, see the [full-stack section](references/zenwave-languages/ZDL-for-agents.md#experimental-full-stack-and-self-contained-systems)): a new command
+  is a form or an action there. A create is named `create<Entity>`; the states of its `@transition` decide when its
+  button shows; where it lands after success and after each error is the default unless the flow says otherwise
+  (`@ui(onSuccess, onFailure)`). A new field of an input is a new control: say whether it is required.
 
 Then compare with what each ZDL has. Reuse beats a near copy: when an existing command or event already does the step,
 use it; when it almost does, say what differs.
