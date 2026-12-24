@@ -356,7 +356,7 @@ Write one `@transition` per command, with all its source and target states. When
 cancelOrder(id) Order withEvents [OrderCancelled | ReturnRequested]
 ```
 
-A command that creates or updates is the exception: the creation needs its own `@transition(to: STATE)`.
+Creating and changing are two commands: the creation has `@transition(to: STATE)`, with no `from`; the change has its `from`. Never put two `@transition` on one command.
 
 Each call of a command makes one transition. Do not chain two in one command (`to: REQUESTED`, then `from: REQUESTED`): a step that happens later is another command, with its own caller.
 
@@ -1109,8 +1109,9 @@ Guidance:
 - Use `@transition(from: [STATE_A, STATE_B], to: STATE_C)` when multiple source states are valid.
 - Write one `@transition` per command, with all its source and target states:
   `@transition(from: AUTHORIZED, to: [CAPTURED, CAPTURE_FAILED])`. When each source state has its own target, pair them
-  with `@success(from: S, to: T)` and `@failure(from: S, to: T)`. The exception is a command that creates or updates:
-  the creation needs its own `@transition(to: STATE)`.
+  with `@success(from: S, to: T)` and `@failure(from: S, to: T)`.
+- Never put two `@transition` on one command. Creating and changing are two commands, each with its own name and rules:
+  the creation has `@transition(to: STATE)`, with no `from`; the change has its `from`.
 - Never chain two `@transition` in one command (`to: REQUESTED`, then `from: REQUESTED`): each call of a command makes
   one transition. If a second step happens later, it is another command, with its own caller.
 - Add `@success` and `@failure` only when a command has several target states, events or results that need pairing. With

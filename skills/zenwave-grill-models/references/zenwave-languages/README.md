@@ -19,4 +19,12 @@ README is fetched from zenwave360.io (the examples from the Arcadia Editions rep
 Use the examples of one shape only: the shape is in the project overlay. Mixing `@asyncapi` consumers and `@listener`
 for the same event is a lint warning (`zdl.mixed-event-binding`).
 
+Two things the tools and the examples have not caught up with yet:
+
+- `payments-processing` still has commands with two `@transition`. Do not imitate them: the SDK reads only the last one.
+  Follow [modeling-rules.md](modeling-rules.md): one `@transition` per command.
+- The lint may say `<STATE> from <STATE> has no outcome` for a pair that `@success` and `@failure` leave out on purpose.
+  That one is not an error of the model: say it in the report and leave the annotations as they are. If the pair can
+  happen, add its outcome.
+
 Whatever you write, lint it ([lint.md](lint.md)). The lint is the judge of syntax, not your reading of the grammar.
