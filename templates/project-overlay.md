@@ -24,7 +24,9 @@ repositories must be cloned next to this one.
 | Glossary and ADRs | `GLOSSARY.md`, `docs/adr/` (or where the models' repository keeps them) |
 | Domain summary | `docs/domain.md` |
 | Board of the flow in progress | `docs/tasks.md` (archived boards in `docs/tasks/`) |
-| Model gap proposals | `docs/proposals/` |
+| Questions nobody has decided yet | `docs/questions/` |
+| Scope: what is left out on purpose | `docs/scope.md` |
+| Backlog: work no model asks for | `docs/backlog.md` |
 | Test data and scenario matrix | `<after test data: src/test/resources/data.sql, and what its header holds: the chains, the fixed test "now" and how tests read it (a Clock)>` |
 | Generation script | `zenwave-scripts.zw` (projects generated with ZenWave SDK) |
 | Protected files | `<generated files the project changed or removed on purpose; a regeneration never takes them (zenwave-regenerate)>` |

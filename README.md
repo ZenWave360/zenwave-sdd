@@ -91,6 +91,8 @@ commands, events, outcomes and rules are decided. When you confirm the understan
 - `GLOSSARY.md`, with the ZFL and ZDL identifier of each term
 - ADRs in `docs/adr/`
 - `docs/domain.md`, a one-page summary with the list of flows
+- `docs/scope.md`, what the product does not do, on purpose
+- `docs/questions/`, what you could not decide yet
 - one ZFL file per business flow
 - one ZDL per bounded context, in your deployment shape, linted
 
@@ -202,7 +204,7 @@ Review it: the mistake to look for is a slice that is a layer ("all the mappers"
 /zenwave-gate-check place-order-flow
 ```
 
-It checks what can be checked (lint, proposals, test data, the board's DAG, the AFK setup, a clean tree), and that the
+It checks what can be checked (lint, open questions, test data, the board's DAG, the AFK setup, a clean tree), and that the
 overlay says where the test data is, how long the full suite takes and which tests fail at the baseline (it prints the
 line to add, it does not edit) and asks you
 to confirm what only you can: that the models were challenged, the projections reviewed, the test data and the board
@@ -250,9 +252,9 @@ priorities, or the routing ("send the advanced tasks to Sonnet, Codex is out unt
 Code's remote access, it is the same conversation. Its state is the board, `.zenwave/handoff/<flow>/log.md` and the
 clones, so a new session picks up from them.
 
-**3.3 When the model is wrong.** A worker that cannot do its task with the approved models writes a proposal in
-`docs/proposals/P-<nn>.md` (problem, evidence, options, a recommendation) and the task is blocked; the rest goes on.
-The orchestrator tells you in three lines. Resolve it with `/zenwave-grill-models` on the proposal, change the models,
+**3.3 When the model is wrong.** A worker that cannot do its task with the approved models writes a question in
+`docs/questions/Q-<nn>.md` (problem, evidence, options, a recommendation) and the task is blocked; the rest goes on.
+The orchestrator tells you in three lines. Resolve it with `/zenwave-grill-models` on the question, change the models,
 regenerate (on your own or with `/zenwave-regenerate`), update the test data and the board, and tag a new baseline.
 
 **3.4 Done.** When every task is done, every slice reviewed and the suite green, the orchestrator checks the flow
@@ -263,7 +265,8 @@ git merge --no-ff -S afk/<flow>
 ```
 
 Delete the brief or PRD the models came from, if it is still around: the models are the spec now, and an outdated
-requirement only misleads the next agent. Next flow: back to 2.1, or 2.2 if the project now has code.
+requirement only misleads the next agent. First check that nothing is only there: what the models do not say belongs in
+the scope, a question or the backlog. Next flow: back to 2.1, or 2.2 if the project now has code.
 
 **Not included: unattended loops.** The orchestrator needs you to start it and, if it runs out of its own usage limit,
 to restart it. If you want agents to run unattended, for a night on a server, a loop outside of this repository is the
@@ -276,7 +279,7 @@ agents in a worktree inside a container and has loop templates; the board and th
 |---|---|---|
 | [zenwave-grill-domain](skills/zenwave-grill-domain/SKILL.md) | HITL | new project: interview from brief to glossary and ADRs, then a draft of every ZFL flow and ZDL model; existing project: the new flow's ZFL only |
 | [zenwave-extend-models](skills/zenwave-extend-models/SKILL.md) | HITL | existing project: takes a new ZFL flow and adds to each existing ZDL what the flow needs, change list first |
-| [zenwave-grill-models](skills/zenwave-grill-models/SKILL.md) | HITL | challenge the models; resolve proposals |
+| [zenwave-grill-models](skills/zenwave-grill-models/SKILL.md) | HITL | challenge the models; resolve open questions |
 | [zenwave-regenerate](skills/zenwave-regenerate/SKILL.md) | HITL | after a model change on existing code: regenerate in a scratch worktree, merge only what the change adds, stub the rest |
 | [zenwave-test-data](skills/zenwave-test-data/SKILL.md) | HITL | one consistent example per entity, `data.sql` and JSON |
 | [zenwave-test-scenarios](skills/zenwave-test-scenarios/SKILL.md) | HITL | a fixture chain per precondition, branch and outcome |
@@ -285,7 +288,7 @@ agents in a worktree inside a container and has loop templates; the board and th
 | [zenwave-gate-check](skills/zenwave-gate-check/SKILL.md) | gate | the checklist before tagging the baseline |
 | [zenwave-implement-task](skills/zenwave-implement-task/SKILL.md) | AFK | one task, test first, focused tests only |
 | [zenwave-review-slice](skills/zenwave-review-slice/SKILL.md) | AFK | one slice, full suite, model and standards axes |
-| [zenwave-model-gap](skills/zenwave-model-gap/SKILL.md) | AFK, HITL | write a proposal instead of changing a model |
+| [zenwave-model-gap](skills/zenwave-model-gap/SKILL.md) | AFK, HITL | write a question instead of changing a model |
 
 | In your project | What it is |
 |---|---|
@@ -293,7 +296,9 @@ agents in a worktree inside a container and has loop templates; the board and th
 | `GLOSSARY.md`, `docs/adr/`, `docs/domain.md` | the language, the decisions, the domain summary |
 | `docs/zenwave-sdd-overlay.md` | where the models and the test data are, the shape, the commands, how long the full suite takes |
 | `docs/tasks.md`, `docs/tasks/` | the board of the flow in progress, and the archived ones |
-| `docs/proposals/` | model gaps waiting for, or with, your decision |
+| `docs/questions/` | what nobody had decided, model gaps included: waiting for, or with, your decision |
+| `docs/scope.md` | what the product does not do, on purpose: "Out" and "Not now" |
+| `docs/backlog.md` | work no model asks for; only you change it, agents propose items |
 | `.zenwave/routing.md` | which worker and model take each kind of work, the limits, the protected files |
 | `.zenwave/bin/` | the ZDL lint (`lint-zdl.sh`) and the board check (`check-board.sh`) |
 | `.zenwave/work/`, `.zenwave/handoff/` | the orchestrator's clones, prompts, reports and logs (not committed) |

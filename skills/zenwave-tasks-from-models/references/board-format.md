@@ -90,7 +90,7 @@ Fields, indented six spaces, in this order, each optional unless stated:
 | `tests:` | the focused tests that prove the task: test classes or a command. The implementer runs only these |
 | `adr:` | ADRs that apply |
 | `blocked by:` | task ids that must be `[x]` first. The board is a DAG: no cycles, and no task depends on a later slice |
-| `blocked:` | why a `[!]` task is blocked: `P-<nn>` (a model gap proposal in `docs/proposals/`) or one line for a person |
+| `blocked:` | why a `[!]` task is blocked: `Q-<nn>` (a question in `docs/questions/`) or one line for a person |
 | `fixes:` | on a task added after a slice review: the review report it fixes, e.g. `.zenwave/handoff/<flow>/reports/S1-1.md` |
 | `done:` | written by the orchestrator: the agent and model that did it, e.g. `codex gpt-6.1-sol`. The commit is `git log --grep "T-<nn> "` |
 

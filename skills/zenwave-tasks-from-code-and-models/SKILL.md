@@ -18,9 +18,9 @@ Two modes:
 
 - The models are the spec: ZFL says when and why, ZDL says what. Every task points at the model lines it implements.
 - Never edit `*.zfl`, `*.zdl`, API contracts or test data, and never invent a business rule. When the models cannot
-  express what the flow needs, write a proposal ([proposal-format.md](references/proposal-format.md)) and block the
+  express what the flow needs, write a question ([question-format.md](references/question-format.md)) and block the
   tasks that depend on it.
-- Read-only for code: this skill writes `docs/tasks.md` and `docs/proposals/`, nothing else.
+- Read-only for code: this skill writes `docs/tasks.md` and `docs/questions/`, nothing else.
 
 ## 1. Inputs
 
@@ -97,7 +97,7 @@ Run the project checks from the overlay (clean compile, unmapped targets, `TODO`
 evidence.
 
 Whatever needs a field, event, command, state, listener or correlation the models don't have is a model gap: write
-a proposal, don't plan code around it.
+a question, don't plan code around it.
 
 ## 5. Tasks
 
@@ -113,8 +113,8 @@ Turn what is missing into tasks, following [board-format.md](references/board-fo
 - Difficulty: `mechanical` when the code next to it already shows the pattern; `bounded` when the model lines and
   the fixtures say everything; `advanced` when it combines contexts, ADRs, a scheduler or an external integration.
 - `HITL` for what needs a person: a provider choice, a credential, a visual check.
-- `blocked by:` every task it needs, so the board is a DAG. A task blocked by a proposal is `[!]` with
-  `blocked: P-<nn>`.
+- `blocked by:` every task it needs, so the board is a DAG. A task blocked by a question is `[!]` with
+  `blocked: Q-<nn>`.
 - The last task of each slice is its flow test for that `end` outcome.
 
 Write `docs/tasks.md`: header with `flow:`, empty `baseline:`, `branch: afk/<flow-file-name>`. If a board exists for
@@ -122,7 +122,7 @@ this flow, show the person what changes instead of overwriting their edits.
 
 ## 6. Hand over
 
-Tell the person: the slices with their paths, the number of tasks per difficulty and type, the proposals opened, the
+Tell the person: the slices with their paths, the number of tasks per difficulty and type, the questions opened, the
 missing fixtures, and the first slice that can start. The board is for them to review: a horizontal slice ("all the
 mappers", "all of payments") is the mistake to look for.
 

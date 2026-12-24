@@ -1,6 +1,6 @@
 ---
 name: zenwave-implement-task
-description: Implement one task of the board (docs/tasks.md) in a ZenWave project - read the task, its model lines, ADRs and test data, write the failing focused test first from the approved fixture and the ZFL outcome, then the code in the generated-once files, run only the focused tests, and report. Stops with a model gap proposal when the approved models cannot express the task. Use in the AFK loop, by an implementer agent given a task id, or when the person asks to implement a task by hand.
+description: Implement one task of the board (docs/tasks.md) in a ZenWave project - read the task, its model lines, ADRs and test data, write the failing focused test first from the approved fixture and the ZFL outcome, then the code in the generated-once files, run only the focused tests, and report. Stops with a question (model gap) when the approved models cannot express the task. Use in the AFK loop, by an implementer agent given a task id, or when the person asks to implement a task by hand.
 ---
 
 # Implement a task
@@ -50,7 +50,7 @@ the integration tests: the slice review runs those.
 
 If the task cannot be done with the approved models, contracts and test data (a field with no source, a command that
 takes the wrong id, a listener the ZDL doesn't declare, a fixture that cannot represent the precondition), stop and
-follow `zenwave-model-gap`: write the proposal, and report the task as blocked. Leave in the tree only the changes
+follow `zenwave-model-gap`: write the question, and report the task as blocked. Leave in the tree only the changes
 that stand on their own; revert your own unfinished ones.
 
 ## 5. Finish
@@ -59,13 +59,14 @@ The focused tests pass, the compile shows no new `Unmapped target propert` warni
 report, in your final message, and to the report path if you were given one:
 
 ```
-STATUS: complete | blocked P-<nn> | failed
+STATUS: complete | blocked Q-<nn> | failed
 TASK: T-<nn>
 FILES: changed and new
 RED: the test that failed first, and why
 GREEN: the focused test command and its result
 MODEL: per model line, done or not
 CHOICES: where the model was silent and you chose (each one a candidate question for the person)
+BACKLOG: work no model asks for that you propose (the person decides; never edit docs/backlog.md), if any
 NOT CHECKED: what you could not run
 ```
 

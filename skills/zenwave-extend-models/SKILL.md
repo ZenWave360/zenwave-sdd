@@ -36,6 +36,7 @@ The person points at the new ZFL flow. From the overlay (`docs/zenwave-sdd-overl
 | the test data (`data.sql`, JSON aggregates) and the code, read-only | what a model change would affect |
 | the use cases (`use-cases/`) | what the flow is for, and which ones link to an element you change |
 | `GLOSSARY.md` and `docs/adr/` | the names and the decisions to respect |
+| `docs/scope.md` | what is left out on purpose: do not add it, nor design around it |
 
 If a path does not resolve, ask. Do not guess where the models are.
 

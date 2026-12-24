@@ -7,7 +7,8 @@
 #
 # What it owns, and replaces on every run: the zenwave-sdd skills in each agent's skills folder, the three agents in
 # .claude/agents, .zenwave/bin, and the section between the zenwave-sdd markers of AGENTS.md.
-# What it creates only when missing: docs/zenwave-sdd-overlay.md, .zenwave/routing.md, CLAUDE.md, AGENTS.md.
+# What it creates only when missing: docs/zenwave-sdd-overlay.md, docs/scope.md, docs/backlog.md, .zenwave/routing.md,
+# CLAUDE.md, AGENTS.md.
 # In a git repo it offers to commit the installed files; review them with `git status` and `git diff`.
 set -euo pipefail
 
@@ -25,7 +26,7 @@ done
 if git rev-parse --show-toplevel >/dev/null 2>&1; then in_repo=1; else in_repo=0; fi
 # Any uncommitted change (staged or not) in the places this script writes: then the commit offer is skipped, so it
 # can never sweep up the user's own edits.
-managed=(.claude/skills .agents/skills .grok/skills .claude/agents .zenwave docs/zenwave-sdd-overlay.md CLAUDE.md AGENTS.md .gitignore)
+managed=(.claude/skills .agents/skills .grok/skills .claude/agents .zenwave docs/zenwave-sdd-overlay.md docs/scope.md docs/backlog.md CLAUDE.md AGENTS.md .gitignore)
 predirty=0
 if (( in_repo )) && [[ -n "$(git status --porcelain -- "${managed[@]}")" ]]; then predirty=1; fi
 [[ "$SRC" != "$(pwd)" ]] || { echo "run it from your project, not from zenwave-sdd" >&2; exit 1; }
@@ -82,7 +83,10 @@ done
 # Templates, only when missing.
 copy_new() { [[ -e "$2" ]] && return; mkdir -p "$(dirname "$2")"; cp "$1" "$2"; track "$2"; note "created $2: fill it in"; }
 copy_new "$SRC/templates/project-overlay.md" docs/zenwave-sdd-overlay.md
+copy_new "$SRC/templates/scope.md" docs/scope.md
+copy_new "$SRC/templates/backlog.md" docs/backlog.md
 copy_new "$SRC/templates/routing.md" .zenwave/routing.md
+[[ -d docs/proposals ]] && note "docs/proposals/P-<nn> is now docs/questions/Q-<nn>: move the files, and rename the ids in docs/tasks.md, when no AFK run is in progress"
 [[ -e .zenwave/afk.conf ]] && note "obsolete: .zenwave/afk.conf is replaced by .zenwave/routing.md; delete it when you have moved your choices over"
 [[ -e CLAUDE.md ]] || { printf '@AGENTS.md\n' > CLAUDE.md; track CLAUDE.md; note "created CLAUDE.md"; }
 

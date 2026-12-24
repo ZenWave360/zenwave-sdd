@@ -131,3 +131,14 @@ Install: Claude Code plugin; `npx skills add ZenWave360/zenwave-sdd` for Codex a
 - Unattended loops are out of scope. Sandcastle (MIT, TypeScript) exists for that.
 - The orchestrator's git sequence (worktree, clone with push disabled, commit, fetch, merge) was run in a scratch
   repository. The orchestrator itself, with real workers, has not been run.
+
+## Update (2026-12-24): questions, scope and backlog
+
+- D29. Supersedes the place and the name in D8. `docs/questions/Q-<nn>.md` replaces the old proposals folder and holds
+  any undecided question, not only model gaps. The skill `zenwave-model-gap` keeps its name.
+- D30. `docs/scope.md` says what the product does not do, on purpose: "Out" (not built) and "Not now" (not built, nor
+  designed around). What is in neither the models nor the scope is a gap. The grilling skills write it; the model-gap
+  and review-slice skills and the orchestrator read it.
+- D31. `docs/backlog.md` holds the work no model asks for. Only the person changes it; agents propose items in their
+  reports, and an item goes to the board when the person picks it.
+- D32. The brief is deleted only after checking that nothing is only there.

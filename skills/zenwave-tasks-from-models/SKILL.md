@@ -15,11 +15,11 @@ Two modes:
 
 ## Rules
 
-- Every task points at the model lines it implements. The models are not edited here; a gap is a proposal
-  ([proposal-format.md](references/proposal-format.md)) and the tasks that need it are blocked.
+- Every task points at the model lines it implements. The models are not edited here; a gap is a question
+  ([question-format.md](references/question-format.md)) and the tasks that need it are blocked.
 - Vertical slices, never layers. "All the entities", "the persistence layer", "the API" are not tasks. Each task
   crosses the layers it needs for one command, and a slice crosses the whole path.
-- Read-only for code: this skill writes `docs/tasks.md` and `docs/proposals/`, nothing else.
+- Read-only for code: this skill writes `docs/tasks.md` and `docs/questions/`, nothing else.
 
 ## 1. Inputs
 
@@ -52,7 +52,7 @@ If the stack is not decided, the first questions are for the person: language, f
 talk (in-process, broker), how tests run. Record the answers that qualify as ADRs.
 
 Lint the ZDL first (`bash .zenwave/bin/lint-zdl.sh --strict <zdl files>`) and check the ZFL/ZDL identities, as in
-`zenwave-grill-models`. Model problems are proposals, not tasks. If the folder you were given holds some code after
+`zenwave-grill-models`. Model problems are questions, not tasks. If the folder you were given holds some code after
 all, use `zenwave-tasks-from-code-and-models`.
 
 ## 2. The paths
@@ -85,7 +85,7 @@ flow, show the changes instead of overwriting.
 
 ## 4. Hand over
 
-Tell the person the slices and their paths, the tasks per difficulty and type, the proposals opened, the decisions
+Tell the person the slices and their paths, the tasks per difficulty and type, the questions opened, the decisions
 taken about the stack, and what test data is missing. What to look for when they review it: a slice that is a layer,
 a task too big for one context, a tracer bullet that skips a context.
 

@@ -1,6 +1,6 @@
 ---
 name: zenwave-gate-check
-description: Run the checklist of the gate between the HITL and the AFK loops of one business flow - models lint clean, no open proposals, generated code up to date, test data that loads and covers every task, an overlay that records where the test data is, how long the full suite takes and which tests fail at the baseline, a board that parses as a DAG and points at real model lines, the AFK configuration and worker CLIs in place, a clean tree - and report each item with its evidence, so the person can decide and tag the baseline. Read-only. Use when the person thinks a flow is ready to hand to the agents.
+description: Run the checklist of the gate between the HITL and the AFK loops of one business flow - models lint clean, no open questions, generated code up to date, test data that loads and covers every task, an overlay that records where the test data is, how long the full suite takes and which tests fail at the baseline, a board that parses as a DAG and points at real model lines, the AFK configuration and worker CLIs in place, a clean tree - and report each item with its evidence, so the person can decide and tag the baseline. Read-only. Use when the person thinks a flow is ready to hand to the agents.
 ---
 
 # Gate check
@@ -21,7 +21,8 @@ wrong and how to fix it, or 👤 for what only the person can confirm.
    No errors; list the warnings.
 2. **ZFL and ZDL agree**: every `@zdl(...)` path resolves, every command and event of the flow exists in its ZDL,
    every `@compensates(x)` names a command.
-3. **No open proposals** in `docs/proposals/` (`status: open`), or each open one is listed as blocking named tasks.
+3. **No open questions** of this flow in `docs/questions/` (`status: open`, with `flow:` this one or `all`), or each
+   open one is listed as blocking named tasks.
 4. 👤 **Challenged**: the person ran `zenwave-grill-models` on the current models and the frontier was empty.
 5. 👤 **Projections reviewed**: diagrams, sequence diagrams per branch, state machines, API contracts.
 

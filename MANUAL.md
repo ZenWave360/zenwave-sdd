@@ -7,7 +7,7 @@ The [README](README.md) is the step by step. This is the method behind it, and t
    brief,        glossary, ADRs     ▲                │                 (ZenWave SDK, optional)              │
    Event Storming                   └── you decide ◄─┘                                                       ▼
                                           ▲                         orchestrator: implement ─► commit ─► review slice
-                                          └──── model gap proposals ◄──────────┘             (afk/<flow> branch)
+                                          └──── questions (model gaps) ◄───────┘             (afk/<flow> branch)
                                                                                                    │
                                                                      done ─► you merge it, signed ◄┘
 ```
@@ -21,7 +21,7 @@ The [README](README.md) is the step by step. This is the method behind it, and t
 - **People decide, agents look things up.** In the HITL loop the agents find the questions and you answer them. Facts
   (what the code does, what a file says) are the agent's job; decisions (business rules, names, boundaries) are yours.
 - **The approved baseline is read-only for the AFK loop.** Models, contracts and test data are tagged at the gate.
-  An agent that finds them wrong writes a proposal and stops that task; it never edits them or codes around them.
+  An agent that finds them wrong writes a question and stops that task; it never edits them or codes around them.
 - **Models own structure.** A missing field, event, command or state is fixed in the model and regenerated, never
   hand-added to generated code. Regeneration is a HITL step: the person runs it on their own or assisted by
   `zenwave-regenerate`, never the AFK loop.
@@ -31,7 +31,13 @@ The [README](README.md) is the step by step. This is the method behind it, and t
 - **Test first, from approved data.** The implementer starts from a fixture you approved and the outcome the ZFL
   names, writes the failing test, then the code. It cannot shape the test data to fit its code.
 - **Small contexts, documents as memory.** Every task runs in a fresh context sized to fit. Whatever must survive a
-  session lives in files: the models, the glossary, the ADRs, the board, the proposals.
+  session lives in files: the models, the glossary, the ADRs, the board, the questions, the scope, the
+  backlog.
+- **What is left out is written too.** `docs/scope.md` says what the product does not do, on purpose: "Out" is not
+  built; "Not now" is not built, nor designed around. What is in neither the models nor the scope is a gap, and a gap
+  is a question in `docs/questions/`, never a guess. Work no model asks for (upgrade a library, apply an outbox) goes in
+  `docs/backlog.md`: only you change it, agents propose items in their reports, and an item goes to the board when you
+  pick it.
 - **Review by a different model.** Never review code with the model that wrote it, and review per slice, not per task.
 
 ## 2. The HITL loop
@@ -88,7 +94,7 @@ never contradict it. With the overlay complete, starting the orchestrator takes 
 
 | Role | Who | Does | Never |
 |---|---|---|---|
-| You | the person | answer proposals, test the running application, change priorities and routing, merge | read every diff as it lands |
+| You | the person | answer questions, pick backlog items, test the running application, change priorities and routing, merge | read every diff as it lands |
 | Orchestrator | a Claude Code session with the `orchestrator` agent | plans from the board, hands tasks out, checks what comes back, merges, sends slices to review, writes the board, talks to you | write product code, edit the baseline, merge into your branch, sign |
 | Worker | a Claude subagent, Codex or Grok, in a clone, fresh context per task | one task, test first, focused tests, a report | commit, push, edit the baseline |
 | Reviewer | a worker that implemented none of the slice, a strong model | one slice, full suite, model axis and standards axis | edit anything but its report |
@@ -169,9 +175,9 @@ SSH or GPG subkey without passphrase, a distinct identity, revocable) instead.
 
 ### Exit
 
-Every task `[x]` or `[!]`, every slice reviewed `[x]`, the full suite green, no open proposal; and the check mode of
+Every task `[x]` or `[!]`, every slice reviewed `[x]`, the full suite green, no open question of the flow; and the check mode of
 the tasks skill finds nothing missing between the models and the code. The orchestrator archives the board to
-`docs/tasks/<flow>-<baseline>.md` and reports. Blocked tasks or open proposals mean it is not done: they wait for you.
+`docs/tasks/<flow>-<baseline>.md` and reports. Blocked tasks or open questions mean it is not done: they wait for you.
 
 ## 4. Tests: two levels
 

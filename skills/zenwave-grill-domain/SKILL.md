@@ -13,20 +13,22 @@ the first draft of every model:
 - `GLOSSARY.md`: the language, with the identifier each term will have in ZFL and ZDL.
 - `docs/adr/`: the decisions that are hard to reverse, among them the deployment shape.
 - `docs/domain.md`: a one-page summary: structure, rules, lifecycles, and the list of flows.
+- `docs/scope.md`: what the product does not do, on purpose.
+- `docs/questions/`: what the person could not decide yet.
 - **The models**, drafted after the person confirms the understanding: one ZFL file per business flow, and one ZDL per
   bounded context, in the shape the project uses.
 
 Follow [grilling.md](references/grilling.md) for how to ask (it includes Matt Pocock's skill verbatim),
-[use-case-format.md](references/use-case-format.md), [glossary-format.md](references/glossary-format.md) and
-[adr-format.md](references/adr-format.md) for what to write,
+[use-case-format.md](references/use-case-format.md), [glossary-format.md](references/glossary-format.md),
+[adr-format.md](references/adr-format.md) and [question-format.md](references/question-format.md) for what to write,
 and [the ZenWave languages](references/zenwave-languages/README.md) for the models. Write in the language of the
 person and of the repository's documents; identifiers stay in English unless an ADR says otherwise.
 
 ## Before the first round
 
-Read every input, and the existing `GLOSSARY.md`, `docs/adr/` and models, if any. Look up facts yourself.
-Then show the person, in a few lines, what you understood: the actors, the use cases and flows you can see, and the open branches.
-The first round starts from there.
+Read every input, and the existing `GLOSSARY.md`, `docs/adr/`, `docs/scope.md`, `docs/questions/` and models, if any.
+Look up facts yourself. Then show the person, in a few lines, what you understood: the actors, the use cases and flows
+you can see, and the open branches. The first round starts from there.
 
 **A new flow in an existing project.** When the project already has ZDL models and the person wants a new flow on top
 of them, grill only that flow, against what exists:
@@ -47,7 +49,9 @@ Write the use cases, glossary entries and ADRs as usual, then only the new ZFL f
 
 Walk these branches. Each answer opens the next ones; the order is a guide, not a script.
 
-1. **Scope**: what is in and what is explicitly out. Who the actors are (people, other systems, the Scheduler).
+1. **Scope**: what is in and what is explicitly out. Write what is out in `docs/scope.md` as it is settled, there and in
+   any later branch: under "Out" (decided, do not build it) or "Not now" (postponed: do not build it, and do not design
+   around it). When an input leaves something out without saying which, ask. Who the actors are (people, other systems, the Scheduler).
 2. **Use cases**: what each actor wants to achieve, in business words, and every way it can end
    ([use-case-format.md](references/use-case-format.md)). The goal is in no model: ask for it. Challenge the list: a
    step, an internal reaction or a screen is not a use case. For each one, decide whether it needs a flow or is a single
@@ -130,7 +134,8 @@ topics in microservices:
 
 - the aggregates, entities, enums and lifecycles decided in the grilling, with the fields, the validations and the
   rules that were decided, and nothing that was not: a field the flow needs and nobody decided goes back to the person
-  as a question, and the draft says so in a doc comment marked `TODO(question)`;
+  as a question, and the draft says so in a doc comment marked `TODO(question)`. If it stays undecided, it is a
+  question in `docs/questions/`, and the comment names it: `TODO(question) Q-<nn>`;
 - the services with their commands, inputs, outputs and `withEvents`; `@transition` for every state change;
 - when branch 15 applies: `@ui("/path")` on each service with a UI, the creates named `create<Entity>` (the SDK
   implements the save only with that name; the domain language stays in the input type and the `@transition`), a
@@ -162,10 +167,15 @@ and every `end` outcome of a flow is covered by an end of its use case.
 
 ## Hand over
 
-Tell the person: the files written, the open questions marked `TODO(question)`, and the assumptions you had to make.
+Tell the person: the files written, the open questions (`docs/questions/`, and every `TODO(question)`), the assumptions
+you had to make, and the work no model asks for that you would put in `docs/backlog.md`: only the person changes that
+file.
 For a new flow in an existing project, the next step is `zenwave-extend-models` on the new ZFL. Otherwise, the next
 step is `zenwave-grill-models`, which challenges the models and asks the person about each finding, then
 generating the code (ZenWave SDK projects) and the test data.
 
 The brief or PRD this started from is not kept as a spec: once the models are approved, the models are the spec.
-Suggest deleting it then, so no agent reads an outdated requirement as current.
+An outdated requirement read as current misleads the next agent, so it is deleted then, but first check that nothing
+is only there: go through it statement by statement and find each one in the use cases, the models, the glossary, an
+ADR, the scope, a question or the backlog. Show the person what is nowhere else, with where you would put it. Suggest
+deleting the brief only when nothing is left.

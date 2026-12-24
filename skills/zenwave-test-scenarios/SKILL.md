@@ -18,7 +18,7 @@ the board's tasks point at its chains, and the AFK loop writes its tests from th
 
 It changes **test resources only**. It never adds states, fields or columns, and
 never edits `*.zfl` or `*.zdl`. If a case can't be expressed with the current model,
-it's a model gap: write a proposal (`docs/proposals/P-<nn>.md`, see
+it's a model gap: write a question (`docs/questions/Q-<nn>.md`, see
 `zenwave-model-gap`), skip the row, and report it so a human can decide.
 
 **The person approves the result.** The scenario and coverage matrices are what they
@@ -42,7 +42,7 @@ ZFL for states and chains), plus:
 
 | Input | Used for |
 |---|---|
-| **Open proposals** (`docs/proposals/`) | states or cases the model can't express yet: no row, and the fixtures must not answer them silently |
+| **Open questions** (`docs/questions/`) | states or cases the model can't express yet: no row, and the fixtures must not answer them silently |
 | **Current `data.sql` and fixtures** | chains, ids and business keys to keep |
 | **Test sources** (`src/test/**`) | business ids existing tests already reference |
 | **API contracts** (OpenAPI, AsyncAPI) | the read side: which statuses a client can query |

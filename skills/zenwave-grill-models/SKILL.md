@@ -1,6 +1,6 @@
 ---
 name: zenwave-grill-models
-description: Challenge the ZFL flows and ZDL models of a project before they are approved - lint and identity checks, then a hunt for contradictions, missing correlations and lineage, events nobody handles, branches with no end, uncompensated side effects, timers with no stop, use cases the models do not fulfil, glossary drift and ADR conflicts - and grill the person on each, round by round, until every open decision is taken. Use in the HITL loop after drafting or changing models, before generating test data and the board, and to resolve a model gap proposal (docs/proposals/P-xx.md).
+description: Challenge the ZFL flows and ZDL models of a project before they are approved - lint and identity checks, then a hunt for contradictions, missing correlations and lineage, events nobody handles, branches with no end, uncompensated side effects, timers with no stop, use cases the models do not fulfil, glossary drift and ADR conflicts - and grill the person on each, round by round, until every open decision is taken. Use in the HITL loop after drafting or changing models, before generating test data and the board, and to resolve an open question (docs/questions/Q-xx.md).
 ---
 
 # Grill the models
@@ -16,8 +16,9 @@ change in this session; otherwise it lists the change for them. Never in the AFK
 ## 1. Inputs
 
 From the project overlay (`docs/zenwave-sdd-overlay.md`) or the repository: the ZFL flows, the ZDL of each bounded
-context, the API contracts, the use cases (`use-cases/`), `GLOSSARY.md`, `docs/adr/`, `docs/domain.md`, and the open proposals in
-`docs/proposals/`. Which flows: the ones the person names, or all.
+context, the API contracts, the use cases (`use-cases/`), `GLOSSARY.md`, `docs/adr/`, `docs/domain.md`,
+`docs/scope.md` (what is left out on purpose is not a finding), and the open questions in `docs/questions/`. Which
+flows: the ones the person names, or all.
 
 For what a ZFL or ZDL construct means, and how a change should be written, read
 [the ZenWave languages](references/zenwave-languages/README.md): the guides, the Arcadia Editions examples in the
@@ -70,7 +71,7 @@ Read every model together and build the list of findings. For each flow path (fr
   to a `//` comment.
 - **Language**: identifiers missing from the glossary, glossary terms missing from the models, synonyms the glossary
   says to avoid.
-- **Decisions**: anything that contradicts an ADR.
+- **Decisions**: anything that contradicts an ADR, or that `docs/scope.md` leaves out.
 - **Test data**: an `@outcome` or precondition that no fixture can represent with the current fields.
 
 Each finding names the model lines (`file:line`), a concrete scenario that shows it, and the options.
@@ -84,19 +85,26 @@ Turn the findings into the design tree and ask in rounds. Each answer becomes on
 - a use case, written or changed;
 - a glossary entry ([glossary-format.md](references/glossary-format.md));
 - a scenario the test data must cover;
+- a line in `docs/scope.md`, when the person leaves something out: "Out" (do not build it) or "Not now" (do not build
+  it, and do not design around it);
+- a question in `docs/questions/` ([question-format.md](references/question-format.md)), when the person cannot decide
+  it yet;
 - "as designed": record why in a doc comment of the model element when a reader would wonder.
 
 A model change can open new findings: rerun step 2 and the affected part of step 3 before the next round.
 
-## 5. Resolving a proposal
+Work no model asks for (upgrade a library, apply an outbox) is not a finding: propose it for `docs/backlog.md` at the
+end. Only the person changes that file.
 
-For an open `docs/proposals/P-<nn>.md` (from the board or the AFK loop): read it, check its evidence against the
+## 5. Resolving a question
+
+For an open `docs/questions/Q-<nn>.md` (from the board or the AFK loop): read it, check its evidence against the
 models, grill the person on its options and anything they touch, and when they decide, write the decision in the
-proposal (`status: accepted A`, the date, what changed). Then tell them what follows: regenerate, update the test
+question (`status: accepted A`, the date, what changed). Then tell them what follows: regenerate, update the test
 data and the board, tag a new baseline.
 
 ## Done
 
-The frontier is empty, lint is clean, and every finding is decided. Summarise: model changes (with their commits if
-the person committed), use cases, ADRs and glossary entries written, scenarios for the test data. Next step: the test data, then
-the board.
+The frontier is empty, lint is clean, and every finding is decided or written as a question. Summarise: model changes
+(with their commits if the person committed), use cases, ADRs, glossary and scope entries written, questions left
+open, items proposed for the backlog, scenarios for the test data. Next step: the test data, then the board.

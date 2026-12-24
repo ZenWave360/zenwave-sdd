@@ -63,7 +63,7 @@ into the service and into `ServicesInMemoryConfig`. Real adapters are separate t
   The channel needs its binding (topic, group, DLQ/retry) in `application*.yml`. Outgoing events go through the
   AsyncAPI-generated producer, never to Kafka by hand.
 - Modulith: a missing listener for a ZFL edge (common for same-module events) is a model gap: a local
-  `@listener(event: ...)` in the ZDL. Write a proposal; don't hand-add an `@ApplicationModuleListener`.
+  `@listener(event: ...)` in the ZDL. Write a question; don't hand-add an `@ApplicationModuleListener`.
 - Timers (`@time`, `@timer`, `@actor(Scheduler)`): `@Scheduled` polling on a persisted deadline (`expiresAt`), with an
   injected `Clock`, unless the overlay says otherwise.
 

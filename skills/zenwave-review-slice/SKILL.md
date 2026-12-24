@@ -16,7 +16,7 @@ given.
 - The slice in `docs/tasks.md`: its `path:`, its tasks and their `model:`, `test data:` and `adr:` fields.
 - The range to review: from the commit before the slice's first task to `HEAD` (you are given it, or take it from the
   `done:` fields). `git diff <base>..HEAD`, then the code around it.
-- The model lines, the ADRs, `GLOSSARY.md`.
+- The model lines, the ADRs, `GLOSSARY.md`, `docs/scope.md`.
 - The standards, which you are given in your prompt (pushed): `AGENTS.md`, the overlay's project rules, and the
   conventions of the code next to the change.
 
@@ -42,7 +42,8 @@ fails, then passes when rerun once, is reported as flaky, never hidden.
   the branch, idempotent redelivery;
 - the events reach their listeners and the listeners call the right command with the right mapping;
 - the flow test for the slice's `end` outcome exists and proves it;
-- nothing out of scope: no field, endpoint, event or behavior the models don't declare;
+- nothing out of scope: no field, endpoint, event or behavior the models don't declare, nothing
+  `docs/scope.md` lists as "Out" or "Not now", and no hook or abstraction prepared for a "Not now";
 - tests that prove nothing: assertions recomputed the way the code computes them, mocks of the thing under test.
 
 **Standards axis**: does it read like the code around it, and follow the conventions you were given? Only what a
@@ -68,7 +69,8 @@ MODEL AXIS
 STANDARDS AXIS
 - FIX FIRST | SHOULD FIX | NOTE  file:line  what, and which convention
 ...
-PROPOSALS: P-<nn> written, if any
+QUESTIONS: Q-<nn> written, if any
+BACKLOG: work no model asks for that you propose (the person decides; never edit docs/backlog.md), if any
 NOT CHECKED: what needs a person or could not be run
 ```
 
