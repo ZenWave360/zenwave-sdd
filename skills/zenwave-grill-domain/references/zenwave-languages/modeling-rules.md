@@ -321,7 +321,15 @@ Guidance:
 - Use `@transition(to: STATE)` for the creation step.
 - Use `@transition(from: STATE_A, to: STATE_B)` for normal progression.
 - Use `@transition(from: [STATE_A, STATE_B], to: STATE_C)` when multiple source states are valid.
-- If one command can end in multiple distinct states, use multiple `@transition` annotations.
+- Write one `@transition` per command, with all its source and target states:
+  `@transition(from: AUTHORIZED, to: [CAPTURED, CAPTURE_FAILED])`. When each source state has its own target, pair them
+  with `@success(from: S, to: T)` and `@failure(from: S, to: T)`. The exception is a command that creates or updates:
+  the creation needs its own `@transition(to: STATE)`.
+- Never chain two `@transition` in one command (`to: REQUESTED`, then `from: REQUESTED`): each call of a command makes
+  one transition. If a second step happens later, it is another command, with its own caller.
+- Add `@success` and `@failure` only when a command has several target states, events or results that need pairing. With
+  a single target state, event and result they are noise: `@transition` and `withEvents` are enough. Never add a
+  `@failure` just to say the command does nothing outside its `from` states.
 
 Do not force every event into a state transition. Query methods and pure notification handlers may have no transition.
 

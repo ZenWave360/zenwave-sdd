@@ -347,6 +347,19 @@ aggregate OrderAggregate (Order) {
 - Multiple source states are allowed: `from: [DRAFT, PLACED, PAID]`
 - Commands automatically validate current state before execution
 
+Write one `@transition` per command, with all its source and target states. When each source state has its own target, pair them with [`@success` and `@failure`](#command-results):
+
+```zdl
+@transition(from: [PLACED, SHIPPED], to: [CANCELLED, RETURN_REQUESTED])
+@success(from: PLACED, to: CANCELLED, events: OrderCancelled)
+@success(from: SHIPPED, to: RETURN_REQUESTED, events: ReturnRequested)
+cancelOrder(id) Order withEvents [OrderCancelled | ReturnRequested]
+```
+
+A command that creates or updates is the exception: the creation needs its own `@transition(to: STATE)`.
+
+Each call of a command makes one transition. Do not chain two in one command (`to: REQUESTED`, then `from: REQUESTED`): a step that happens later is another command, with its own caller.
+
 **Important note:** `@transition` annotations can also be placed on service commands, in case you are not using rich domain aggregates.
 
 ### Services and Commands
@@ -448,7 +461,14 @@ service PaymentService for (Payment) {
 
 - **Errors.** Every name after the first type in the union is an error. An error with an `output` of the same name (`VoidFailed` above) carries that data; any other error (`PaymentNotFound`, `NotCancellable`) carries only a message. A command with no result writes `void` before its errors: `cancel(id) void | NotCancellable`.
 - **`@commitOn(Error, ...)`.** The transaction commits when one of these errors is thrown; every other error rolls back.
-- **`@success` / `@failure`.** Describe the outcome branches (target state, result, error, events). They are for checks and diagrams only: generators do not read them, so adding or removing outcomes never changes generated files.
+- **`@success` / `@failure`.** Describe the outcome branches (target state, result, error, events). They are for checks and diagrams only: generators do not read them, so adding or removing outcomes never changes generated files. Use them only when a command has several target states, events or results, to say which go together. With a single target state, event and result, `@transition` and `withEvents` already say it all:
+
+  ```zdl
+  @transition(from: PLACED, to: SHIPPED)
+  shipOrder(id) Order withEvents OrderShipped
+  ```
+
+  Do not add a `@failure` to say that a command does nothing outside its `from` states: `@transition` already means that.
 - **Primitive returns.** Commands can return standard field types (`Long`, `Boolean`, `String`, `BigDecimal`...), with no mapper call.
 - **Blob returns.** A `Blob` is returned as `byte[]` (`ByteArray` in Kotlin) and served by the REST controller as a binary download.
 - **HTTP status.** `errors: { VoidFailed: 409 }` on the HTTP annotation sets the status of each error response; the default is 422. See [REST APIs](https://www.zenwave360.io/docs/zenwave-sdk/exposing-a-rest-api.md#command-errors-and-problem-details).
@@ -696,7 +716,7 @@ ZDL accepts any annotation name: it is the SDK plugins that interpret them. Thes
 | `@transition(from: S, to: T)`                                            | command                          | Allowed source state(s) and target state. `from` may be a list, and is omitted on the creation command.                                                                                                                             |
 | `@rules(ruleA, ruleB)`                                                   | command                          | The [rules](#rules) the command applies.                                                                                                                                                                                            |
 | `@commitOn(ErrorA, ErrorB)`                                              | command                          | Errors of the return union that commit the transaction instead of rolling it back. See [Command Results](#command-results).                                                                                                         |
-| `@success(...)`, `@failure(...)`                                         | command                          | Outcome branches, for checks and diagrams only: generators do not read them. See [Command Results](#command-results).                                                                                                               |
+| `@success(...)`, `@failure(...)`                                         | command                          | Outcome branches, only for commands with several target states, events or results. For checks and diagrams only: generators do not read them. See [Command Results](#command-results).                                              |
 | `@invariant`                                                             | rule                             | A rule that always holds. See [Rules](#rules).                                                                                                                                                                                      |
 | `@rest("/path")`                                                         | service                          | Base path of the REST adapter that exposes the service.                                                                                                                                                                             |
 | `@get`, `@post`, `@put`, `@delete` `("/path")`                           | command                          | HTTP method and path of the command in that REST adapter. `errors: { Error: 409 }` sets the HTTP status of each error (default 422).                                                                                                |
@@ -1087,7 +1107,15 @@ Guidance:
 - Use `@transition(to: STATE)` for the creation step.
 - Use `@transition(from: STATE_A, to: STATE_B)` for normal progression.
 - Use `@transition(from: [STATE_A, STATE_B], to: STATE_C)` when multiple source states are valid.
-- If one command can end in multiple distinct states, use multiple `@transition` annotations.
+- Write one `@transition` per command, with all its source and target states:
+  `@transition(from: AUTHORIZED, to: [CAPTURED, CAPTURE_FAILED])`. When each source state has its own target, pair them
+  with `@success(from: S, to: T)` and `@failure(from: S, to: T)`. The exception is a command that creates or updates:
+  the creation needs its own `@transition(to: STATE)`.
+- Never chain two `@transition` in one command (`to: REQUESTED`, then `from: REQUESTED`): each call of a command makes
+  one transition. If a second step happens later, it is another command, with its own caller.
+- Add `@success` and `@failure` only when a command has several target states, events or results that need pairing. With
+  a single target state, event and result they are noise: `@transition` and `withEvents` are enough. Never add a
+  `@failure` just to say the command does nothing outside its `from` states.
 
 Do not force every event into a state transition. Query methods and pure notification handlers may have no transition.
 
