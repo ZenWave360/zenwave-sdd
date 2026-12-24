@@ -1,6 +1,6 @@
 ---
 name: zenwave-grill-models
-description: Challenge the ZFL flows and ZDL models of a project before they are approved - lint and identity checks, then a hunt for contradictions, missing correlations and lineage, events nobody handles, branches with no end, uncompensated side effects, timers with no stop, glossary drift and ADR conflicts - and grill the person on each, round by round, until every open decision is taken. Use in the HITL loop after drafting or changing models, before generating test data and the board, and to resolve a model gap proposal (docs/proposals/P-xx.md).
+description: Challenge the ZFL flows and ZDL models of a project before they are approved - lint and identity checks, then a hunt for contradictions, missing correlations and lineage, events nobody handles, branches with no end, uncompensated side effects, timers with no stop, use cases the models do not fulfil, glossary drift and ADR conflicts - and grill the person on each, round by round, until every open decision is taken. Use in the HITL loop after drafting or changing models, before generating test data and the board, and to resolve a model gap proposal (docs/proposals/P-xx.md).
 ---
 
 # Grill the models
@@ -16,7 +16,7 @@ change in this session; otherwise it lists the change for them. Never in the AFK
 ## 1. Inputs
 
 From the project overlay (`docs/zenwave-sdd-overlay.md`) or the repository: the ZFL flows, the ZDL of each bounded
-context, the API contracts, `GLOSSARY.md`, `docs/adr/`, `docs/domain.md`, and the open proposals in
+context, the API contracts, the use cases (`use-cases/`), `GLOSSARY.md`, `docs/adr/`, `docs/domain.md`, and the open proposals in
 `docs/proposals/`. Which flows: the ones the person names, or all.
 
 For what a ZFL or ZDL construct means, and how a change should be written, read
@@ -31,7 +31,7 @@ bash .zenwave/bin/lint-zdl.sh --strict <zdl files>
 
 Lint errors and `zdl.data-lineage` warnings go to the top of the list. Then the identities: every `@zdl(...)` path
 resolves, every command and event in a flow exists in its ZDL, every `@compensates(x)` names a command, every
-`systems` entry matches a service. These are facts: fix the list, don't ask about them, except to ask whether to
+`systems` entry matches a service, every link of a use case names a file and an element that exist. These are facts: fix the list, don't ask about them, except to ask whether to
 apply the obvious fix.
 
 ## 3. Hunt
@@ -61,6 +61,13 @@ Read every model together and build the list of findings. For each flow path (fr
   (`<plural>List` needs a list method, `<instance>Details` a get method and, in a failure, an `id`); an `onFailure`
   key that is not an error of the method's result; an action no state of its `@transition` reaches, or one available
   in every state; a long text field without `@widget("textarea")`.
+- **Use cases** ([use-case-format.md](references/use-case-format.md)): an `end` outcome of a flow that no end of its
+  use case covers, or an end no branch reaches; a goal the good end does not achieve; an actor that is not the
+  `@actor` of the flow's `start`; a flow no use case links to. A project without use cases is one finding, not many:
+  offer to write them, asking for each goal.
+- **Descriptions**: a flow, step or aggregate with no doc comment, one that only repeats its name, or one a person from
+  the business would not understand (status codes, no-ops, event names). Ask for the words; the technical part moves
+  to a `//` comment.
 - **Language**: identifiers missing from the glossary, glossary terms missing from the models, synonyms the glossary
   says to avoid.
 - **Decisions**: anything that contradicts an ADR.
@@ -74,6 +81,7 @@ Turn the findings into the design tree and ask in rounds. Each answer becomes on
 
 - a model change: applied by the person, or by you when they ask, then lint again;
 - an ADR, when it qualifies ([adr-format.md](references/adr-format.md));
+- a use case, written or changed;
 - a glossary entry ([glossary-format.md](references/glossary-format.md));
 - a scenario the test data must cover;
 - "as designed": record why in a doc comment of the model element when a reader would wonder.
@@ -90,5 +98,5 @@ data and the board, tag a new baseline.
 ## Done
 
 The frontier is empty, lint is clean, and every finding is decided. Summarise: model changes (with their commits if
-the person committed), ADRs and glossary entries written, scenarios for the test data. Next step: the test data, then
+the person committed), use cases, ADRs and glossary entries written, scenarios for the test data. Next step: the test data, then
 the board.

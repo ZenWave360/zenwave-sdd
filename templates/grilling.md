@@ -11,6 +11,7 @@ disagree, this file wins.
 Matt Pocock pairs grilling with his `domain-modeling` skill; here it is replaced by these, so don't install or call it:
 
 - **Glossary**: each term when it is settled, with its ZFL/ZDL identifier ([glossary-format.md](glossary-format.md)).
+- **Use case**: when its actor, goal and ends are settled ([use-case-format.md](use-case-format.md)).
 - **ADR**: only when the decision is hard to reverse, surprising without context, and the result of a real
   trade-off ([adr-format.md](adr-format.md)). Offer it; the person accepts.
 - **Models**: ZFL and ZDL, in the languages of [zenwave-languages/](zenwave-languages/README.md). In the HITL loop an
@@ -34,5 +35,5 @@ Matt Pocock pairs grilling with his `domain-modeling` skill; here it is replaced
 
 ## Done
 
-Summarise what was decided and where it was written (glossary, ADRs, models), and do not act on it until the person
+Summarise what was decided and where it was written (use cases, glossary, ADRs, models), and do not act on it until the person
 confirms the shared understanding.

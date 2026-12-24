@@ -17,6 +17,7 @@ repositories must be cloned next to this one.
 
 | What | Path |
 |---|---|
+| Use cases | `<path>/use-cases/*.md` |
 | Business flows (ZFL) | `<path>/*.zfl` |
 | Domain models (ZDL), one per bounded context | `<path>/*.zdl` |
 | API contracts | `<path>/*openapi*.yml`, `<path>/*asyncapi*.yml` |

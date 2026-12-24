@@ -38,7 +38,7 @@ The [README](README.md) is the step by step. This is the method behind it, and t
 
 | Step | Skill | Output | Who decides |
 |---|---|---|---|
-| Discovery and first models (new project) | `zenwave-grill-domain` | `GLOSSARY.md`, `docs/adr/`, `docs/domain.md`, then one `*.zfl` per flow and one `*.zdl` per bounded context | you, answering rounds of questions; you review the draft |
+| Discovery and first models (new project) | `zenwave-grill-domain` | `use-cases/`, `GLOSSARY.md`, `docs/adr/`, `docs/domain.md`, then one `*.zfl` per flow and one `*.zdl` per bounded context | you, answering rounds of questions; you review the draft |
 | A new flow (existing project) | `zenwave-grill-domain`, then `zenwave-extend-models` | the new `*.zfl`, glossary entries and ADRs; then the change list and additive changes to the existing `*.zdl` | you, answering the grilling, then on the change list before it edits |
 | Challenge | `zenwave-grill-models` | model changes, ADRs, glossary entries | you |
 | Projections | ZenWave IDE plugin | diagrams, state machines, contracts | you, by looking |

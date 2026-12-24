@@ -84,9 +84,10 @@ pictures, meeting transcripts.
 /zenwave-grill-domain docs/brief.md
 ```
 
-It interviews you in rounds, with a recommended answer for every question, until the flows, bounded contexts,
+It interviews you in rounds, with a recommended answer for every question, until the use cases, flows, bounded contexts,
 commands, events, outcomes and rules are decided. When you confirm the understanding, it generates:
 
+- one Markdown file per use case: its actor, its goal, every way it can end, and a link to its model
 - `GLOSSARY.md`, with the ZFL and ZDL identifier of each term
 - ADRs in `docs/adr/`
 - `docs/domain.md`, a one-page summary with the list of flows
@@ -106,7 +107,7 @@ bring the existing ZDL up to it:
 `zenwave-grill-domain` interviews you about the new flow against the existing models, reusing their commands and
 events where they fit. It generates:
 
-- new `GLOSSARY.md` entries and ADRs
+- the new or changed use cases, `GLOSSARY.md` entries and ADRs
 - the new ZFL flow
 
 `zenwave-extend-models` reads the new flow and works out what each existing ZDL needs for it. It shows you the change
@@ -288,6 +289,7 @@ agents in a worktree inside a container and has loop templates; the board and th
 
 | In your project | What it is |
 |---|---|
+| `use-cases/` | what each actor wants to achieve, and how it can end; in the models' repository, beside the flows |
 | `GLOSSARY.md`, `docs/adr/`, `docs/domain.md` | the language, the decisions, the domain summary |
 | `docs/zenwave-sdd-overlay.md` | where the models and the test data are, the shape, the commands, how long the full suite takes |
 | `docs/tasks.md`, `docs/tasks/` | the board of the flow in progress, and the archived ones |

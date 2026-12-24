@@ -34,6 +34,7 @@ The person points at the new ZFL flow. From the overlay (`docs/zenwave-sdd-overl
 | the existing ZFL flows | what else depends on the same commands, events and states |
 | the API contracts (OpenAPI, AsyncAPI) | who consumes what today |
 | the test data (`data.sql`, JSON aggregates) and the code, read-only | what a model change would affect |
+| the use cases (`use-cases/`) | what the flow is for, and which ones link to an element you change |
 | `GLOSSARY.md` and `docs/adr/` | the names and the decisions to respect |
 
 If a path does not resolve, ask. Do not guess where the models are.
@@ -97,6 +98,9 @@ Wait for the person's go on the whole list.
 - A decision nobody made goes in a doc comment `TODO(question)`, and you tell the person.
 - A new bounded context, when the person decided one: a new ZDL drafted as `zenwave-grill-domain` does, after the
   existing ones, so `zdl client` entries and ids are consistent.
+- Fill in the `Model` link of the use case the flow serves, and fix the links to any element you renamed
+  ([use-case-format.md](references/use-case-format.md)). Its goal and ends are the person's: report a mismatch, do not
+  edit them.
 - Add to `GLOSSARY.md` the new identifiers; to `docs/domain.md` the new flow, if it is not there.
 
 ## 5. Check
