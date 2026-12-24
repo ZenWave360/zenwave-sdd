@@ -1,6 +1,6 @@
 ---
 title: "ZFL Flow Language for agents"
-description: "ZFL describes a business flow across Bounded Contexts, the textual counterpart of an Event Storming board: starts, policies (when ... do ...), commands, calls and responses, outcomes, timers and end states, plus the flow's business rules in natural language. ZDL then describes each Bounded Context of the flow."
+description: "ZFL describes a business flow across Bounded Contexts, the textual counterpart of an Event Storming board: the instance view, starts, policies (when ... do ...), commands, calls and responses, outcomes, timers and end states with the expected state of each aggregate, the systems that own the work, plus the flow's business rules in natural language. ZDL then describes each Bounded Context of the flow."
 url: https://www.zenwave360.io/docs/event-driven-design/zenwave-flow-language/for-agents/
 ---
 
@@ -8,36 +8,13 @@ url: https://www.zenwave360.io/docs/event-driven-design/zenwave-flow-language/fo
 
 > Generated on every build from the [human page](https://www.zenwave360.io/docs/event-driven-design/zenwave-flow-language.md) and its sidecar sources. Do not edit it: edit the sources. Markdown: https://www.zenwave360.io/docs/event-driven-design/zenwave-flow-language/for-agents.md
 
-ZFL describes a business flow across Bounded Contexts, the textual counterpart of an Event Storming board: starts, policies (when ... do ...), commands, calls and responses, outcomes, timers and end states, plus the flow's business rules in natural language. ZDL then describes each Bounded Context of the flow.
+ZFL describes a business flow across Bounded Contexts, the textual counterpart of an Event Storming board: the instance view, starts, policies (when ... do ...), commands, calls and responses, outcomes, timers and end states with the expected state of each aggregate, the systems that own the work, plus the flow's business rules in natural language. ZDL then describes each Bounded Context of the flow.
 
 ## Syntax summary
 
-A domain specific language (DSL) for modeling business flows discovered with Event Storming.
+A domain specific language (DSL) for modeling business flows discovered with Event Storming. A ZFL model describes the events, commands, policies, systems and outcomes that cross Bounded Contexts: the textual counterpart of an Event Storming board, readable by humans and parseable by tools and agents.
 
-### Guide: How and Why to Use ZFL
-
-#### What is ZenWave Flow Language
-
-ZFL is a language for describing the flow of business events, commands, policies, systems, and outcomes across one or more Bounded Contexts.
-
-Where ZDL describes the inside of a Bounded Context, ZFL describes the flow that crosses boundaries. It is the textual counterpart of an Event Storming board.
-
-ZFL is designed to be compact, readable, and precise enough for tooling. It works well when you want to keep the business story visible while also giving generators, agents, and architecture tools a machine-readable model.
-
-#### How ZFL Fits into a Real Project
-
-- Event Storming discovers the flow as events, commands, policies, actors, and time-based rules
-- ZFL turns that discovery into a durable flow model
-- Systems and services in ZFL connect the flow to Bounded Contexts and ZDL files
-- ZDL then describes each Bounded Context in detail
-- ZenWave SDK and AI agents can use both models to generate consistent implementation artifacts
-
-ZFL and ZDL are complementary:
-
-| Language | Main Question                          | Typical Scope                                              |
-| -------- | -------------------------------------- | ---------------------------------------------------------- |
-| ZFL      | What happens across the business flow? | Cross-context process, policies, events, commands, systems |
-| ZDL      | What is inside this Bounded Context?   | Aggregates, entities, services, commands, events, APIs     |
+### Learn by example
 
 #### Minimal Complete ZFL Example
 
@@ -52,13 +29,13 @@ flow CheckoutFlow {
     }
 
     when StartCheckout do authorizePayment {
-        service Payments.PaymentService for (Payment)
+        service Payments.PaymentService
         emits PaymentAuthorized
         emits PaymentDeclined
     }
 
     when PaymentDeclined do cancelOrder {
-        service Orders.OrderService for (Order)
+        service Orders.OrderService
         emits OrderCancelled
     }
 
@@ -84,13 +61,35 @@ start StartOrderCheckout {
 
 `@actor(Customer)` tells readers who starts the flow. The body describes the data that enters the flow.
 
+#### The Instance View
+
+A flow runs once per business object: one place-order flow per order. A `view` says which aggregates take part in one run of the flow, the flow instance, and how each one finds it.
+
+```zfl
+flow PlaceOrderFlow {
+
+    view PlaceOrderView by Order.orderId {
+        Order
+        StockReservation[].orderId
+        Payment.orderId
+        Fulfillment.orderId
+    }
+
+    // rules, starts, policies, timers and end
+}
+```
+
+`by Order.orderId` is the instance key: one instance per `Order`. `Order`, the root, is listed without a path. Every other member gives the path of its field that points to the key, so `Payment.orderId` reads "the `Payment` whose `orderId` is the key". `StockReservation[]` means several stock reservations per order.
+
+The view is optional. With it, rules can talk about the whole order (`rules (PlaceOrderView)`), timers can fire at a date of a member (`timer at`), and end outcomes can state the expected state of each aggregate. See [Views](#views) for the full syntax.
+
 #### Policies
 
 Policies are the main building block of ZFL. They translate the Event Storming pattern "when this happens, do that".
 
 ```zfl
 when OrderCreated do authorizePayment {
-    service PaymentsProcessing.PaymentsProcessingService for (Payment)
+    service PaymentsProcessing.PaymentsProcessingService
     emits PaymentAuthorized
     emits PaymentDeclined
     emits PaymentFailed
@@ -105,13 +104,13 @@ Business flows rarely have only one outcome. ZFL keeps branches explicit by nami
 
 ```zfl
 when PaymentFailed do retryPayment {
-    service PaymentsProcessing.PaymentsProcessingService for (Payment)
+    service PaymentsProcessing.PaymentsProcessingService
     emits PaymentRetried
     emits PaymentRetryExhausted
 }
 
 when PaymentDeclined, PaymentRetryExhausted do releaseStock {
-    service CatalogProducts.CatalogProductsService for (Product)
+    service CatalogProducts.CatalogProductsService
     emits StockReleased
 }
 ```
@@ -124,7 +123,7 @@ When you want to make emission branches explicit, use `@outcome` to group relate
 
 ```zfl
 when OrderCreated do authorizePayment {
-    service PaymentsProcessing.PaymentsProcessingService for (Payment)
+    service PaymentsProcessing.PaymentsProcessingService
 
     @outcome("authorized")
     emits PaymentAuthorized, OrderUpdated
@@ -149,14 +148,14 @@ Most flow steps are modeled as event-to-command policies. Sometimes a command ne
 
 ```zfl
 when StartOrderCheckout do startOrderCheckout {
-    service OrdersCheckout.OrdersCheckoutService for (Order)
+    service OrdersCheckout.OrdersCheckoutService
     call reserveStock
     on StockReserved emits OrderCreated
     on StockUnavailable emits StockUnavailable
 }
 
 do reserveStock {
-    service CatalogProducts.CatalogProductsService for (Product)
+    service CatalogProducts.CatalogProductsService
     emits response StockReserved
     response StockUnavailable
 }
@@ -170,7 +169,7 @@ An `on` line handles one response of the `call` just before it. When the `on` an
 
 ```zfl
 when RequestBooking, RequestAssistedBooking do bookSlot {
-    service Bookings.BookingService for (Booking)
+    service Bookings.BookingService
 
     call getBookingTerms
     on SlotNotBookable response SlotNotBookable
@@ -183,13 +182,13 @@ when RequestBooking, RequestAssistedBooking do bookSlot {
 }
 
 do getBookingTerms {
-    service Facilities.FacilityCatalogService for (Facility)
+    service Facilities.FacilityCatalogService
     response BookingTermsResult
     response SlotNotBookable
 }
 
 do checkBookingHolder {
-    service Accounts.AccountService for (Account)
+    service Accounts.AccountService
     response HolderEligibleResult
     response HolderNotEligible
     response HolderBlocked
@@ -215,7 +214,7 @@ When the caller should not wait for an inline response, use `async call`.
 
 ```zfl
 when OrderCreated do authorizePayment {
-    service PaymentsProcessing.PaymentsProcessingService for (Payment)
+    service PaymentsProcessing.PaymentsProcessingService
     async call authorizePayment
 }
 
@@ -236,22 +235,30 @@ This also changes message ownership:
 
 #### Time-Based Policies
 
-Timers and deadlines are part of the business flow. ZFL models them with annotations on `start` blocks.
+Timers and deadlines are part of the business flow. A `timer` is a step of the flow, like a `when`, that runs its command when the time comes.
 
 ```zfl
-@actor(Scheduler)
-@time("10 minutes after OrderCreated and not PaymentAuthorized or PaymentDeclined or PaymentRetryExhausted")
-start ReservationExpired {
-    orderId String
+timer after OrderCreated "10 minutes" unless PaymentAuthorized, PaymentDeclined do releaseStock {
+    service CatalogInventory.InventoryService
+    emits StockReleased
 }
 
-when ReservationExpired do releaseStock {
-    service CatalogProducts.CatalogProductsService for (Product)
-    emits StockReleased
+timer at Booking.endsAt unless BookingCancelled do completeBooking {
+    service Bookings.BookingService
+    emits BookingCompleted
 }
 ```
 
-The timer becomes a named trigger that can participate in the rest of the flow like any other event.
+- `after OrderCreated "10 minutes"` arms the timer when `OrderCreated` is emitted. The duration is free text.
+- `at Booking.endsAt` arms it for the instant held in a field of a view member. It needs a [view](#the-instance-view).
+- `unless PaymentAuthorized, PaymentDeclined` disarms it when any of those events is emitted for the same flow instance. It is optional.
+- The body is read as the body of a `when ... do` block. Without a body, the command is a `do` block of the flow.
+
+Firing and disarming are atomic: once one of the `unless` events is emitted, the timer never fires for that instance.
+
+The flowchart draws a timer as a timer policy, an hourglass hexagon. Sequence diagrams draw a `timer after` as a note on its arming event; a `timer at` has no arming event, so it appears in no sequence.
+
+The older form, an `@time("10 minutes after OrderCreated")` annotation on a `start` or on a `when`, stays valid. It is a description only: the tools cannot check its events. Prefer `timer`.
 
 #### Compensations
 
@@ -260,7 +267,7 @@ Compensating actions can be documented with annotations. The syntax is intention
 ```zfl
 @compensates(reserveStock)
 when PaymentDeclined, PaymentRetryExhausted, ReservationExpired do releaseStock {
-    service CatalogProducts.CatalogProductsService for (Product)
+    service CatalogProducts.CatalogProductsService
     emits StockReleased
 }
 ```
@@ -281,6 +288,18 @@ Each key is a business-friendly outcome name. Each value is an event that marks 
 
 A flow with no `end` block, or with no `completed` outcome, is still valid: the editor gives a warning, `Flow 'Checkout' must define a 'completed' endOutcome.` An outcome that names an event the flow does not declare is an error.
 
+With a [view](#the-instance-view), an outcome can also state the expected state of each aggregate once the flow instance is at rest:
+
+```zfl
+end {
+    completed: OrderConfirmationSent { Order: CONFIRMED, Payment: CAPTURED }
+    stockGone: StockUnavailableNotificationSent { Order: none, Payment: none }
+    orderCancelled: OrderCancelledNotificationSent { Order: CANCELLED, Payment: [none, DECLINED, VOIDED] }
+}
+```
+
+A state is a value of the aggregate's `@lifecycle` in its ZDL, `none` when the aggregate does not exist, or a list `[A, B]` for any of them. See [End Blocks](#end-blocks).
+
 ### Systems
 
 The optional `systems` block connects the flow to the systems and services that own the work.
@@ -289,23 +308,36 @@ The optional `systems` block connects the flow to the systems and services that 
 systems {
     @zdl("orders-checkout-api/domain-model.zdl")
     OrdersCheckout {
-        service OrdersCheckoutService for (Order)
+        service OrdersCheckoutService for (Order) {
+            commands: startOrderCheckout, confirmOrder, cancelOrder
+        }
     }
 
     @zdl("payments-processing-api/domain-model.zdl")
     PaymentsProcessing {
-        service PaymentsProcessingService for (Payment)
+        service PaymentsProcessingService for (Payment) {
+            commands: authorizePayment, capturePayment, voidPayment
+        }
     }
 }
 ```
 
-You can start without systems while the Event Storming model is still fluid. Add them later when Bounded Contexts and ownership become clear.
+You do not write this block by hand. Once the flow has its commands and the `service` of each step, the ZenWave plugins for IntelliJ and VS Code generate or update it: one system per system name, one service per service, and the `commands:` each service runs in the flow (in IntelliJ: **Code > Organize ZFL Services**). You can start without systems while the Event Storming model is still fluid.
+
+The step that needs a human is `@zdl(...)` on each system: the path of the model file of that Bounded Context, relative to the ZFL file. With it, the editor navigates from the flow to the model, checks the flow against the ZDL, and agents know where to write the model. `@zdl(...)` accepts several values, for instance the ZDL model file(s) and the `.http` file of that system:
+
+```zfl
+@zdl("orders-checkout-api/domain-model.zdl", "orders-checkout-api/orders-checkout.http")
+OrdersCheckout {
+    service OrdersCheckoutService for (Order)
+}
+```
 
 Service references inside flow steps use the same names:
 
 ```zfl
 when OrderCreated do authorizePayment {
-    service PaymentsProcessing.PaymentsProcessingService for (Payment)
+    service PaymentsProcessing.PaymentsProcessingService
     emits PaymentAuthorized
 }
 ```
@@ -339,12 +371,15 @@ config {
 
 #### 3. Systems Section (Optional)
 
-The `systems` block describes participating systems and their services.
+The `systems` block describes participating systems and their services. See [Systems](#systems-block) below.
 
 ```zfl
 systems {
+    @zdl("orders-checkout-api/domain-model.zdl")
     OrdersCheckout {
-        service OrdersCheckoutService for (Order)
+        service OrdersCheckoutService for (Order) {
+            commands: startOrderCheckout, cancelOrder
+        }
     }
 }
 ```
@@ -434,15 +469,78 @@ Available validations:
 
 ### Flows
 
-A flow groups starts, policies, command definitions, rules, and end states.
+A flow groups its view, starts, policies, timers, command definitions, rules, and end states.
 
 ```zfl
 flow <FlowName> {
-    [<start> | <when> | <do> | <rules> | <end>]*
+    [<view>]
+    [<start> | <when> | <timer> | <do> | <rules> | <end>]*
 }
 ```
 
 An empty flow such as `flow Booking { }` is valid, so you can name a flow first and fill it in later.
+
+`view`, `timer`, `by`, `after`, `at` and `unless` are contextual words: they open a view or a timer where one is expected, and they stay usable as names everywhere else.
+
+### Views
+
+A view lists the aggregates of one flow instance and how each one reaches the instance key.
+
+```zfl
+[<javadoc>]
+[<annotation>*]
+view <ViewName> by <RootAggregate>.<keyPath> {
+    <RootAggregate>
+    [<Aggregate>[[]].<path>]*
+}
+```
+
+Example:
+
+```zfl
+view PlaceOrderView by Order.orderId {
+    Order
+    StockReservation[].orderId
+    Payment.orderId
+    Fulfillment.order.id
+}
+```
+
+- `by Order.orderId` is the instance key: one flow instance per value of it, so one per `Order`.
+- The root, the aggregate in `by`, is listed without a path. Every other member gives the path of a field that points to the key. Paths may be nested: `Fulfillment.order.id`.
+- `[]` after a member means several instances per key: every `StockReservation` of the order.
+- Members may be separated by new lines or commas. Each aggregate is listed once.
+- A flow has at most one view, and it is the first block of the flow.
+- An event belongs to an instance when it carries the key or the key of a member: `orderId`, or `<member>Id` such as `paymentId`. The fields of a `start` are part of the instance too.
+
+A view also gives a name to the whole instance: `rules (PlaceOrderView) { ... }` holds rules across all its aggregates, `timer at <Member>.<field>` fires at a date of a member, and `end` outcomes state the expected state of its members.
+
+### Timers
+
+A timer is a step of the flow that runs a command when the time comes.
+
+```zfl
+[<javadoc>]
+[<annotation>*]
+timer after <EventName> "<duration>" [unless <EventName>[, <EventName>]*] do <commandName> [{ <body> }]
+timer at <Aggregate>.<field> [unless <EventName>[, <EventName>]*] do <commandName> [{ <body> }]
+```
+
+- `after <EventName> "<duration>"` arms the timer when that event is emitted. The duration is free text: `"10 minutes"`.
+- `at <Aggregate>.<field>` arms it at the instant held in a date or time field of a view member. It needs a view.
+- `unless` disarms the timer when any of its events is emitted for the same flow instance. Firing and disarming are atomic.
+- The body is the body of a `when ... do` block: `service`, `call`, `on`, `emits`, `response`. Without a body, the command is a `do` block of the flow.
+- Annotations such as `@compensates` and `@rules` go before `timer`, as before `when`.
+
+```zfl
+@compensates(reserveStock)
+timer after OrderCreated "10 minutes" unless PaymentAuthorized, PaymentDeclined do expireReservation {
+    service CatalogInventory.InventoryService
+    emits StockReleased
+}
+```
+
+The older `@time("...")` annotation on a `start` or a `when` stays valid as a description, but the tools cannot check it. Prefer `timer`.
 
 ### Starts
 
@@ -464,7 +562,7 @@ When blocks model event-to-command policies.
 [<javadoc>]
 [<annotation>*]
 when <Trigger> do <commandName> {
-    [service <SystemName>.<ServiceName> [for (<Aggregate>, ...)]]
+    [service <SystemName>.<ServiceName>]
     [call <commandName>]
     [async call <commandName>]
     [on <EventName>[, <EventName>]* call <commandName>]
@@ -494,7 +592,7 @@ Do blocks define commands that can be called directly or documented independentl
 
 ```zfl
 do reserveStock {
-    service CatalogProducts.CatalogProductsService for (Product)
+    service CatalogProducts.CatalogProductsService
     emits response StockReserved
     response StockUnavailable
 }
@@ -504,19 +602,44 @@ A `do` block that no `when … do` triggers and no `call` or `on … call` calls
 
 ### Service References
 
-Service references connect a flow command to the service that owns it, and can optionally name the aggregates the service works with using `for (...)`.
+Service references connect a flow command to the service that owns it, as `<SystemName>.<ServiceName>`.
 
 ```zfl
-service OrdersCheckout.OrdersCheckoutService for (Order)
+service OrdersCheckout.OrdersCheckoutService
 ```
 
 The `service` line is optional. A command without it is valid, and the editor gives a warning: `Action 'bookSlot' does not declare a service.` The diagrams draw such a command by its system or its name.
 
-The `for (...)` clause is optional, both in flow commands and inside a `systems` block, and accepts several aggregates.
+A service reference in a flow step has no `for (...)` clause. The aggregates a service works with are declared only in the `systems` block, where `for (...)` is optional and accepts several aggregates:
 
 ```zfl
-service CatalogProductsService for (Product, StockReservation)
+systems {
+    CatalogProducts {
+        service CatalogProductsService for (Product, StockReservation)
+    }
+}
 ```
+
+### Systems Block
+
+The `systems` block lists the systems of the flow, their services, and the commands each service runs in the flow.
+
+```zfl
+systems {
+    [<javadoc>]
+    [@zdl("<path>"[, "<path>"]*)]
+    <SystemName> {
+        service <ServiceName> [[for] (<Aggregate>[, <Aggregate>]*)] [{
+            commands: <commandName>[, <commandName>]*
+        }]
+    }
+}
+```
+
+- A flow step names its service as `service <SystemName>.<ServiceName>`.
+- `commands:` lists the commands of the flow that the service runs.
+- The ZenWave plugins for IntelliJ and VS Code generate and update this block from the `service` lines of the flow. Write it by hand only to add what they cannot know: `@zdl(...)`.
+- `@zdl(...)` takes one or more paths, relative to the ZFL file: the ZDL model file(s) of the system and, for instance, its `.http` file. With it the editor navigates from the flow to the model and checks the flow against it.
 
 ### End Blocks
 
@@ -524,7 +647,7 @@ End blocks name the terminal outcomes of a flow.
 
 ```zfl
 end {
-    <outcomeName>: <EventName>[, <EventName>]*
+    <outcomeName>: <EventName>[, <EventName>]* [{ <Aggregate>: <state>[, <Aggregate>: <state>]* }]
 }
 ```
 
@@ -537,6 +660,20 @@ end {
 }
 ```
 
+- A comma between events means "or": any of them ends the flow with that outcome.
+- An event ends one outcome only.
+- With a [view](#views), each line can state the expected state of view members once the flow instance is at rest, after the event and every step it triggers. A state is a value of the aggregate's `@lifecycle` in its ZDL, `none` when the aggregate does not exist, or a list `[A, B]` for any of them. An aggregate the line does not name is not checked.
+- The same outcome may take several lines, with different events and states. It is still one outcome.
+
+```zfl
+end {
+    completed: OrderConfirmationSent { Order: CONFIRMED, Payment: CAPTURED }
+    stockGone: StockUnavailableNotificationSent { Order: none, Payment: none }
+    orderCancelled: OrderCancelledNotificationSent { Order: CANCELLED, Payment: [none, DECLINED, VOIDED], StockReservation: RELEASED }
+    notificationFailed: NotificationDeliveryFailed
+}
+```
+
 ### Grammar Source
 
 For code generators, programming agents, and tools that need the exact language syntax, the canonical grammar source is available in the ZenWave DSL repository:
@@ -545,16 +682,18 @@ For code generators, programming agents, and tools that need the exact language 
 
 ## Annotations
 
-| Annotation                         | On                  | Meaning                                                                                                            |
-| ---------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `@import("file.zfl")`              | file                | Imports another ZFL file. Goes at the top of the file.                                                             |
-| `@zdl("path/to/domain-model.zdl")` | system              | The ZDL model that describes the system.                                                                           |
-| `@actor(Name)`                     | start               | Who starts the flow: a user role, an external system, `Scheduler`...                                               |
-| `@time("...")`                     | start               | Turns the start into a timer: when it fires, in words. See [Time-Based Policies](#time-based-policies).            |
-| `@rules(ruleA, ruleB)`             | `when ... do`, `do` | The [rules](#rules) the step applies.                                                                              |
-| `@invariant`                       | rule                | A rule that always holds. See [Rules](#rules).                                                                     |
-| `@outcome("name")`                 | `emits`, `on`       | Names a branch: `emits` lines with different outcomes are alternatives. See [Outcome Grouping](#outcome-grouping). |
-| `@compensates(command)`            | `when ... do`       | The step undoes the effect of that command. See [Compensations](#compensations).                                   |
+| Annotation                              | On                           | Meaning                                                                                                                                                                  |
+| --------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@import("file.zfl")`                   | file                         | Imports another ZFL file. Goes at the top of the file.                                                                                                                   |
+| `@zdl("path/to/domain-model.zdl", ...)` | system                       | The model file(s) of the system, relative to the ZFL file. Several values are allowed, for instance the ZDL file(s) and the `.http` file. See [Systems](#systems-block). |
+| `@actor(Name)`                          | start, `when ... do`         | Who starts the flow, or who acts on the event: a user role, an external system, `Scheduler`...                                                                           |
+| `@title("...")`                         | `when ... do`                | The text drawn for the policy in the diagrams and docs.                                                                                                                  |
+| `@time("...")`, `@timer("...")`         | start, `when ... do`         | Older form of a timer: when it fires, in words. A policy takes `@actor` or `@time`, not both. Prefer [`timer`](#timers).                                                 |
+| `@rules(ruleA, ruleB)`                  | `when ... do`, `do`, `timer` | The [rules](#rules) the step applies.                                                                                                                                    |
+| `@invariant`                            | rule                         | A rule that always holds. See [Rules](#rules).                                                                                                                           |
+| `@outcome("name")`                      | `emits`, `on`                | Names a branch: `emits` lines with different outcomes are alternatives. See [Outcome Grouping](#outcome-grouping).                                                       |
+| `@failure`                              | `emits`                      | The event is a failure. A failure event that no step consumes and no `end` names is a warning.                                                                           |
+| `@compensates(command)`                 | `when ... do`, `timer`       | The step undoes the effect of that command. See [Compensations](#compensations).                                                                                         |
 
 ## Rules
 
@@ -569,7 +708,7 @@ rules [(<AggregateName>)] {
 ```
 
 - A `rules` block goes anywhere inside a `flow`, and a flow can have several.
-- The aggregate in parentheses is optional, and it is not checked against the flow's services. With it, a rule is also known by its qualified name, `Order.minimumAmount`.
+- The name in parentheses is optional, and it is not checked against the flow's services. It is an aggregate, `rules (Order)`, or the flow's [view](#views), `rules (PlaceOrderView)`, for rules across all the aggregates of one flow instance. With it, a rule is also known by its qualified name, `Order.minimumAmount`.
 - A rule name may contain `-`. The text is a string, on one line or several.
 - A rule accepts a javadoc comment and any annotations. `@invariant` marks a rule that is always true for the flow, whatever step runs. A rule without it states what a step checks or does.
 
@@ -577,17 +716,22 @@ Rules are not policies. A policy (`when ... do ...`) links an event to a command
 
 ```zfl
 flow PlaceOrderFlow {
+    view PlaceOrderView by Order.orderId {
+        Order
+        Payment.orderId
+    }
+
+    rules (PlaceOrderView) {
+        @invariant neverChargedAndCancelled "An order is never both CANCELLED and with a CAPTURED Payment"
+    }
+
     rules (Order) {
         /** Checked by placeOrder, before any stock is reserved. */
         minimumAmount "An order total must be at least 10 EUR"
         stock-first "Stock is reserved before payment is taken"
     }
 
-    rules {
-        @invariant neverChargedAndCancelled "An order is never both CANCELLED and with a CAPTURED Payment"
-    }
-
-    // starts, policies and end
+    // starts, policies, timers and end
 }
 ```
 
@@ -602,12 +746,12 @@ A rule name containing `-` is written quoted: `@rules("stock-first")`. A qualifi
 ```zfl
 @rules(minimumAmount, "stock-first")
 when PlaceOrderRequested do placeOrder {
-    service OrdersCheckout.OrdersCheckoutService for (Order)
+    service OrdersCheckout.OrdersCheckoutService
     emits OrderPlaced
 }
 ```
 
-The [Arcadia Editions place-order flow](https://github.com/arcadia-editions/arcadia-editions-architecture/blob/website-docs/2026-12/business-flows/place-order-flow.zfl) opens with a block of `@invariant` rules over the whole order and a plain `rules` block with the decisions of the flow.
+The [Arcadia Editions place-order flow](https://github.com/arcadia-editions/arcadia-editions-architecture/blob/website-docs/2026-12/business-flows/place-order-flow.zfl) opens with a `rules (PlaceOrderView)` block of `@invariant` rules over the whole order and a plain `rules` block with the decisions of the flow.
 
 ## Modeling rules
 
@@ -620,6 +764,10 @@ The [Arcadia Editions place-order flow](https://github.com/arcadia-editions/arca
 - Keep failure paths explicit instead of hiding them in prose
 - Use `call` only when the caller needs an immediate response
 - Use `end` to make the terminal business outcomes visible
+- Declare a `view` once the aggregates of the flow are known, and state rules over the whole instance with `rules (<ViewName>)`
+- Model deadlines with `timer`, and list in `unless` the events that make the deadline pointless
+- Mark failure events with `@failure`, and give each one a consumer or an `end`
+- Let the editor plugins write the `systems` block; add `@zdl(...)` by hand
 
 ### ZFL to ZDL
 
@@ -632,6 +780,8 @@ The mapping is not purely mechanical, but the structure gives strong guidance:
 - Each emitted event can become a ZDL `event`
 - Each `start` or command payload can become a ZDL `input`
 - Flow sequencing can suggest aggregate lifecycle transitions
+- Each view member is an aggregate of one of the systems, with the field of its view path
+- The expected end states are states of the aggregate's `@lifecycle`, and some command's `@transition` must reach them
 
 ZFL tells the story of the whole flow. ZDL describes each part in detail.
 
@@ -639,19 +789,29 @@ For how a flow becomes ZDL models (one model per system, commands, events, direc
 
 ## Lint rules
 
-The ZenWave editor checks ZFL as you type. These are the checks described on this page:
+ZFL is checked by the ZenWave editor (the IntelliJ and VS Code plugins), as you type. The command-line lint, `jbang zw -p Lint`, checks ZDL files only, not ZFL: see the [ZDL page](https://www.zenwave360.io/docs/event-driven-design/zenwave-domain-language.md#lint).
 
-| Severity | Message                                                                                                             | When                                                                            |
-| -------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| error    | `Action 'bookSlot' handles event 'SlotNotBookable' that is not a declared response of action 'checkBookingHolder'.` | an `on` names an event that the `call` before it does not declare as a response |
-| warning  | `Action 'bookSlot' handles every response from action 'getBookingTerms', so subsequent lines are unreachable.`      | the `on` lines cover every response of a call and more lines follow             |
-| warning  | `Flow 'Checkout' must define a 'completed' endOutcome.`                                                             | a flow without `end`, or without a `completed` outcome                          |
-| error    |                                                                                                                     | an `end` outcome names an event that the flow does not declare                  |
-| warning  | `Action 'reserveStock' is never triggered nor called.`                                                              | a `do` block that no `when ... do`, `call` or `on ... call` reaches             |
-| warning  | `Action 'bookSlot' does not declare a service.`                                                                     | a command without a `service` line                                              |
-| warning  | `Flow 'PlaceOrderFlow' has no rule 'nope'.`                                                                         | `@rules(...)` names a rule that the flow does not declare                       |
+These are the checks on the ZFL file alone:
 
-The ZDL lint (see the [ZDL page](https://www.zenwave360.io/docs/event-driven-design/zenwave-domain-language.md)) checks ZDL files only, not ZFL.
+| Severity | Message                                                                                                             | When                                                                                               |
+| -------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| error    | `Action 'bookSlot' handles event 'SlotNotBookable' that is not a declared response of action 'checkBookingHolder'.` | an `on` names an event that the `call` before it does not declare as a response                    |
+| warning  | `Action 'bookSlot' handles every response from action 'getBookingTerms', so subsequent lines are unreachable.`      | the `on` lines cover every response of a call and more lines follow                                |
+| warning  | `Flow 'Checkout' must define a 'completed' endOutcome.`                                                             | a flow without `end`, or without a `completed` outcome                                             |
+| error    | `Flow 'Checkout' endOutcome 'cancelled' references unknown event 'OrderCanceled'.`                                  | an `end` outcome names an event that the flow does not declare                                     |
+| warning  | `Action 'reserveStock' is never triggered nor called.`                                                              | a `do` block that no `when ... do`, `timer`, `call` or `on ... call` reaches                       |
+| warning  | `Action 'bookSlot' does not declare a service.`                                                                     | a command without a `service` line                                                                 |
+| warning  | `Flow 'PlaceOrderFlow' has no rule 'nope'.`                                                                         | `@rules(...)` names a rule that the flow does not declare                                          |
+| warning  | `View 'PlaceOrderView' must be the first block of flow 'PlaceOrderFlow'.`                                           | the view is not the first block; a second view is also a warning                                   |
+| warning  | `Member 'Payment' of view 'PlaceOrderView' needs the path of a field pointing to the key.`                          | a member other than the root has no path; the root with a path, or with `[]`, is also a warning    |
+| warning  | `Timer of 'expireReservation' is armed by 'OrderPlaced', which flow 'PlaceOrderFlow' does not emit.`                | a `timer after` or `unless` event that the flow does not emit                                      |
+| warning  | `Timer runs 'expireReservation', which flow 'PlaceOrderFlow' does not define.`                                      | a timer without a body whose command has no `do` block                                             |
+| warning  | `Timer of 'completeBooking' fires at 'Booking.endsAt', but flow 'Booking' has no view.`                             | a `timer at` without a view, or on an aggregate that is not a view member                          |
+| warning  | `Event 'OrderCancelled' ends both outcome 'cancelled' and outcome 'completed'.`                                     | an event on more than one `end` line                                                               |
+| warning  | `Outcome 'completed' expects a state of 'Shipment', which is not a member of view 'PlaceOrderView'.`                | an expected end state of an aggregate that is not a view member, or expected states without a view |
+| warning  | `Failure event 'PaymentFailed' of flow 'PlaceOrderFlow' has no consumer and is not an end.`                         | an `@failure` event that no step consumes and no `end` names                                       |
+
+When a system has `@zdl(...)`, the editor also checks the flow against that ZDL. These findings are warnings: a service, command or event of the flow that the ZDL lacks; an emitted event that the method does not declare in `withEvents`; a view key or member path that does not exist in the ZDL, or that does not match the type of the key; an event that carries no key of the view; a `start` field that a later command needs but no event carries; a `timer at` field that is not a date or time; an expected end state that is not a state of the aggregate's `@lifecycle`, or that no command reaches.
 
 ## Full example
 
@@ -1026,7 +1186,7 @@ flow PlaceOrderFlow {
 
 ## Grammar
 
-The ANTLR grammar of the parser that the ZenWave tools use: [Zfl.g4](https://www.zenwave360.io/languages/zfl/Zfl.g4), from [dsl-kotlin](https://github.com/ZenWave360/dsl-kotlin/blob/v1.11.0/dsl-kotlin/src/commonMain/antlr/io.zenwave360.language.antlr/Zfl.g4) at `v1.11.0`. Read it for a syntax question that this page does not answer.
+The ANTLR grammar of the parser that the ZenWave tools use: [Zfl.g4](https://www.zenwave360.io/languages/zfl/Zfl.g4), from [dsl-kotlin](https://github.com/ZenWave360/dsl-kotlin/blob/v1.12.0/dsl-kotlin/src/commonMain/antlr/io.zenwave360.language.antlr/Zfl.g4) at `v1.12.0`. Read it for a syntax question that this page does not answer.
 
 ## Human page
 

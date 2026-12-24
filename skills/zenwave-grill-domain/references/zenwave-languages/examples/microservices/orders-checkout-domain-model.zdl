@@ -1,6 +1,6 @@
 config {
     id "urn:com.arcadiaeditions:orders:checkout"
-    version "0.1.0"
+    version "0.2.0"
     title "Arcadia Editions - Orders Checkout"
     basePackage "com.arcadiaeditions.orders.checkout"
     persistence jpa
@@ -38,6 +38,7 @@ config {
         }
         /** Generates an OpenAPI 3.0 specification from this ZDL model. */
         ZDLToOpenAPIPlugin {
+            openapiOverlayFiles "https://raw.githubusercontent.com/arcadia-editions/api-contract-commons/refs/heads/main/openapi-overlay.yml", "./openapi-overlay.yml"
             idType integer
             idTypeFormat int64
             targetFile "./openapi.yml"
@@ -46,8 +47,8 @@ config {
 }
 
 apis {
-    asyncapi client PaymentsProcessingApi "https://raw.githubusercontent.com/arcadia-editions/payments-processing-api/main/asyncapi.yml"
     asyncapi client CatalogInventoryApi "https://raw.githubusercontent.com/arcadia-editions/catalog-inventory-api/main/asyncapi.yml"
+    asyncapi client PaymentsProcessingApi "https://raw.githubusercontent.com/arcadia-editions/payments-processing-api/main/asyncapi.yml"
     zdl client CatalogInventoryZdl "https://raw.githubusercontent.com/arcadia-editions/catalog-inventory-api/main/domain-model.zdl"
 }
 
@@ -63,7 +64,7 @@ entity Order(checkout_order) {
     @json items OrderItem[] required minlength(1) {
         sku String required
         quantity Integer required min(1)
-        unitPrice BigDecimal required // this should come from catalog.products
+        unitPrice BigDecimal required min(0) // client-sent (as designed for now); should come from catalog.products
     }
     @json shippingAddress ShippingAddress required {
         name String required
@@ -82,6 +83,17 @@ entity Order(checkout_order) {
     cancellationReason String
 }
 
+rules (Order) {
+    @invariant orderTotal "totalAmount equals the sum of quantity * unitPrice over all items, in the order's currency"
+    @invariant checkoutSnapshotFixed "customerId, customerEmail, paymentMethodId, items, shippingAddress, totalAmount and currency are fixed at checkout and never change"
+    @invariant orderOnlyWithReservedStock "An Order exists only if its stock was reserved: StockUnavailable persists nothing"
+    @invariant cancelledIsFinal "CANCELLED is terminal: no command takes an Order out of it"
+    @invariant cancelledNeverConfirmed "A CANCELLED Order is never confirmed: a late authorization is answered with OrderConfirmationRejected"
+    @invariant confirmationData "confirmedAt is set exactly when the Order reaches CONFIRMED and is never cleared"
+    @invariant cancellationData "cancelledAt and cancellationReason are set if and only if the Order is CANCELLED"
+    singleCancellation "An Order is cancelled at most once: a redelivered cancellation is a no-op with no event"
+}
+
 enum OrderStatus {
     CREATED
     CONFIRMED
@@ -96,7 +108,7 @@ input StartOrderCheckoutInput {
     items OrderItemInput[] required minlength(1) {
         sku String required
         quantity Integer required min(1)
-        unitPrice BigDecimal required // this should come from catalog.products
+        unitPrice BigDecimal required min(0) // client-sent (as designed for now); should come from catalog.products
     }
     shippingAddress ShippingAddressInput required {
         name String required
@@ -122,22 +134,37 @@ input CancelOrderInput {
 @rest("/orders")
 service OrdersCheckoutService for (Order) {
 
+    /** Persists the Order only on OrderCreated; StockUnavailable answers 409 and persists nothing (P-03 A). */
     @post("/start-checkout")
     @transition(to: CREATED)
     @calls(zdl: CatalogInventoryZdl, command: InventoryService.reserveStock)
     startOrderCheckout(StartOrderCheckoutInput) Order withEvents [OrderCreated | StockUnavailable]
 
+    /**
+     * No-op on CONFIRMED (redelivery). On CANCELLED, or when the stock is no longer
+     * held (NOT_HELD), the Order is not confirmed and OrderConfirmationRejected asks payments to void.
+     */
     @asyncapi(api: PaymentsProcessingApi, channel: "payment-authorized-event-v1")
     @transition(from: CREATED, to: CONFIRMED)
     @calls(zdl: CatalogInventoryZdl, command: InventoryService.confirmStockReservation)
-    confirmOrder(ConfirmOrderInput) Order withEvents OrderConfirmed
+    confirmOrder(ConfirmOrderInput) Order withEvents [OrderConfirmed | OrderConfirmationRejected]
 
+    /** No-op, no event, on CANCELLED (redelivered StockReleased). */
     @asyncapi(api: CatalogInventoryApi, channel: "stock-released-event-v1")
     @transition(from: [CREATED, CONFIRMED], to: CANCELLED)
     cancelOrder(CancelOrderInput) Order withEvents OrderCancelled
 
     @get("/{id}")
     getOrder(id) Order?
+}
+
+rules {
+    reserveBeforePersist "startOrderCheckout reserves stock (InventoryService.reserveStock) before persisting the Order; all lines are reserved or none"
+    confirmOnlyWithHeldStock "An Order is confirmed only if InventoryService.confirmStockReservation answers CONFIRMED: every line is still RESERVED"
+    rejectedConfirmationVoids "A confirmation refused because the Order is CANCELLED or its stock is NOT_HELD emits OrderConfirmationRejected, so payments voids the authorization"
+    cancellationOwner "OrdersCheckout is the only owner of OrderCancelled: it cancels only in reaction to StockReleased"
+    cancellationReasonFromRelease "cancellationReason is the StockReleaseReason carried by StockReleased"
+    orderCreatedCarriesAmount "OrderCreated.amount and currency are Order.totalAmount and currency: they are the amount payments authorizes"
 }
 
 @asyncapi({ channel: "order-created-event-v1", topic: "orders-checkout.order-created.event.avro.v1" })
@@ -194,4 +221,14 @@ event OrderCancelled {
     /** Order.cancellationReason */
     reason String
     cancelledAt Instant
+}
+
+/** The authorization arrived for an order that is cancelled or whose stock is no longer held; payments voids it. */
+@asyncapi({ channel: "order-confirmation-rejected-event-v1", topic: "orders-checkout.order-confirmation-rejected.event.avro.v1" })
+event OrderConfirmationRejected {
+    orderId String
+    customerId String
+    /** ORDER_CANCELLED or STOCK_NOT_HELD */
+    reason String
+    rejectedAt Instant
 }

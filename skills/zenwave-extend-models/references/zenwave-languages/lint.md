@@ -3,12 +3,13 @@
 The judge of what you write. Run it on every ZDL you create or change, and read its answer before anything else:
 
 ```bash
-bash .zenwave/bin/lint-zdl.sh --strict <file.zdl|dir>...
+jbang zw -p Lint zdlFile=<file.zdl> format=json strict=true
 ```
 
-(`jbang zw -p Lint zdlFile=<file> format=json strict=true` for one file; the script runs it for each, with the real
-path, because `zdl client` references resolve relative to the ZDL file.) It needs a `jbang zw` build that includes the
-`Lint` plugin (zenwave-sdk 2.8.0 or newer). Reports go to `target/zdl-lint/<name>.json`.
+It is the `Lint` plugin of ZenWave SDK (2.8.0 or newer), one ZDL file per run. Run it from the directory of the project,
+with the real path of the file, because `zdl client` references resolve relative to the ZDL file. In a zenwave-sdd
+project, `bash .zenwave/bin/lint-zdl.sh --strict <file.zdl|dir>...` runs it for each file and writes the reports to
+`target/zdl-lint/<name>.json`.
 
 Read the result like this:
 
@@ -31,4 +32,5 @@ Rule ids: `zdl.syntax`, `zdl.parser`, `zdl.transition-state`, `zdl.lifecycle-ini
 `zdl.unknown-type|event|input|output|aggregate`, `zdl.semantic`, `zdl.reference-unresolved`, `zdl.calls-command`,
 `zdl.listener-event`, `zdl.mixed-event-binding`, `zdl.data-lineage`.
 
-The lint checks the ZDL files. It does not check the ZFL; read the flow against the ZFL guide and the example.
+The lint checks the ZDL files. It does not check the ZFL: the ZenWave editor checks ZFL files, and the ZFL page lists
+those checks. Without the editor, read the flow against the ZFL guide and the example.

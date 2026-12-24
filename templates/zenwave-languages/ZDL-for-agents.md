@@ -12,11 +12,13 @@ ZDL describes one DDD Bounded Context as code: aggregates, entities, services an
 
 ## Syntax summary
 
-A domain specific language (DSL) for modeling Event-Driven microservices.
+A domain specific language (DSL) for describing one DDD Bounded Context: aggregates, commands, events and business rules. Compact and readable for business experts, developers and agents, and structured enough to generate code from. ZDL works well as an Ubiquitous Language format.
 
-### Minimal Complete ZDL Example
+### Learn by example
 
-This example shows the smallest complete ZDL model that captures an aggregate, a command acting on it, and the domain event it emits.
+#### Minimal Complete ZDL Example
+
+This example shows the smallest complete ZDL model: an aggregate, a command acting on it that is exposed as a REST `POST`, and the domain event it emits to an AsyncAPI channel and topic, keyed by a payload field.
 
 ```zdl
 @aggregate
@@ -25,10 +27,13 @@ entity Order {
   status OrderStatus
 }
 
+@rest("/orders")
 service OrderService for (Order) {
+  @post
   placeOrder(Order) Order withEvents OrderPlaced
 }
 
+@asyncapi({ channel: "OrdersPlacedChannel", topic: "orders.placed", key: id })
 event OrderPlaced {
   id String
   dateTime Instant
@@ -1774,7 +1779,7 @@ event OrderConfirmationRejected {
 
 ## Grammar
 
-The ANTLR grammar of the parser that the ZenWave tools use: [Zdl.g4](https://www.zenwave360.io/languages/zdl/Zdl.g4), from [dsl-kotlin](https://github.com/ZenWave360/dsl-kotlin/blob/v1.11.0/dsl-kotlin/src/commonMain/antlr/io.zenwave360.language.antlr/Zdl.g4) at `v1.11.0`. Read it for a syntax question that this page does not answer.
+The ANTLR grammar of the parser that the ZenWave tools use: [Zdl.g4](https://www.zenwave360.io/languages/zdl/Zdl.g4), from [dsl-kotlin](https://github.com/ZenWave360/dsl-kotlin/blob/v1.12.0/dsl-kotlin/src/commonMain/antlr/io.zenwave360.language.antlr/Zdl.g4) at `v1.12.0`. Read it for a syntax question that this page does not answer.
 
 ## Human page
 
