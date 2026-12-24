@@ -1,5 +1,6 @@
 ---
 name: zenwave-gate-check
+disable-model-invocation: true
 description: Run the checklist of the gate between the HITL and the AFK loops of one business flow - models lint clean, no open questions, generated code up to date, test data that loads and covers every task, an overlay that records where the test data is, how long the full suite takes and which tests fail at the baseline, a board that parses as a DAG and points at real model lines, the AFK configuration and worker CLIs in place, a clean tree - and report each item with its evidence, so the person can decide and tag the baseline. Read-only. Use when the person thinks a flow is ready to hand to the agents.
 ---
 

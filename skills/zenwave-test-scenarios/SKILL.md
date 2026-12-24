@@ -1,5 +1,6 @@
 ---
 name: zenwave-test-scenarios
+disable-model-invocation: true
 description: Generate the scenario test data of a ZenWave-generated Spring Boot + JPA backend - src/test/resources/data.sql and data/jpa/<Entity>/<n>.json with a fixture for every state a command starts from, every alternative and failure branch of the ZFL flows, every flow outcome and every status a client reads - as consistent cross-context chains, with a coverage matrix and the assumptions written down. Builds on zenwave-test-data (same DDL export, file formats and validation). Use in the HITL loop of a flow, after the models are challenged and before the task board, or when the fixtures hold only one example per entity.
 ---
 

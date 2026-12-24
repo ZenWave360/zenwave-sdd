@@ -142,3 +142,8 @@ Install: Claude Code plugin; `npx skills add ZenWave360/zenwave-sdd` for Codex a
 - D31. `docs/backlog.md` holds the work no model asks for. Only the person changes it; agents propose items in their
   reports, and an item goes to the board when the person picks it.
 - D32. The brief is deleted only after checking that nothing is only there.
+- D33. Seven skills run only by hand (`disable-model-invocation: true`): grill-domain, grill-models, extend-models,
+  regenerate, test-data, test-scenarios and gate-check. The two task skills stay open to the agents, because the
+  orchestrator runs their check mode at the end of the flow.
+- D34. The orchestrator links every task, question and model element it names, in the integration worktree, because the
+  person does not have the `afk/<flow>` branch in their checkout.

@@ -1,5 +1,6 @@
 ---
 name: zenwave-grill-domain
+disable-model-invocation: true
 description: Greenfield discovery to models - interview the person about a new domain, from a brief, PRD, Event Storming photos or meeting transcripts, until the use cases, business flows, bounded contexts, commands, events, outcomes and rules are decided, writing the use cases, GLOSSARY.md (with the ZFL/ZDL identifiers) and ADRs as decisions settle, and then draft all the models - one ZFL file per flow and one ZDL per bounded context - ready to be challenged with zenwave-grill-models. Use at the start of the HITL loop of a new project. In an existing project, use it to grill a new business flow against the existing models and write only its use cases and its ZFL; zenwave-extend-models then brings the existing ZDL up to it.
 ---
 

@@ -97,8 +97,9 @@ Codex wrapper once hung for three hours with the report already written), and wh
   `integration`, and delete the clone (`rm -rf` of that one folder, which you created).
 - Not good: send it back to the same worker with a note of what to fix (a new prompt that points at the previous
   report and the clone as it is). A second failure: the next worker of the routing, or make it a `HITL` task.
-- `STATUS: blocked Q-<nn>`: mark the task and its dependants `[!]` with `blocked: Q-<nn>`, tell the person the problem
-  and your recommended option in three lines, and go on with what does not depend on it.
+- `STATUS: blocked Q-<nn>`: copy its question file from the clone to `docs/questions/` in `integration`, mark the task
+  and its dependants `[!]` with `blocked: Q-<nn>`, and commit both there. Tell the person the problem and your
+  recommended option in three lines, with the link to the question, and go on with what does not depend on it.
 
 **6. Review each finished slice.** When every task of a slice is `[x]`, review it in a throwaway clone of
 `afk/<flow>` at the slice's last commit, so work on the next slice goes on in parallel. The reviewer is the next
@@ -156,6 +157,18 @@ message says another. If every worker of a row is out, tell the person, schedule
 
 - Reply in their language. Each update says: what landed (task, worker, model), what is running and where, what
   waits on them (each with your recommendation), and the progress (tasks done out of total, slices reviewed).
+- Link what you name, so they reach it with one click. An id alone (`Q-04`, `T-07`) says nothing to them:
+  - a task, a question, a report: a Markdown link to its `.md`, the first time it appears in a message. The board and
+    the questions of this flow are in the `afk/<flow>` branch, not in their checkout, so link the copy in the worktree:
+    `[Q-04 the reservation has no order](.zenwave/work/integration/docs/questions/Q-04-reservation-order.md)`,
+    `[T-07 confirm the order](.zenwave/work/integration/docs/tasks.md#L58)`;
+  - an element of a ZFL or ZDL (a command, an event, a field, a policy): a link to its file and line, one for each
+    element. "Its first step is
+    [getBookingTerms(unitId, startsAt)](.zenwave/work/integration/models/facilities.zdl#L84), and facilities returns
+    [BookingTermsResult.municipalityId](.zenwave/work/integration/models/facilities.zdl#L41)". Models in another
+    repository are linked where the overlay says they are.
+  - Take the path and the line from the file now (`grep -n`), never from memory. Paths are relative to the folder where
+    this session started. Never link a task's clone: it is deleted when the task lands.
 - Their findings while they test become tasks: add them to the slice they belong to, with `model:` lines, or write a
   question if the model is what is wrong, or if it is in neither the models nor the scope. If `docs/scope.md` leaves it
   out, say so instead of adding it. Tell them where you put it.

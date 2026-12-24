@@ -1,5 +1,6 @@
 ---
 name: zenwave-regenerate
+disable-model-invocation: true
 description: Assist the person in regenerating a ZenWave SDK project after a model change, without losing hand-written code - run the generator with --force in a scratch worktree, sort every changed file into new, generated-always and generated-once, take the new files and the generated-always ones, merge into the generated-once files (service implementations, listeners, mappers, tests) only the methods the models added, stub the new service methods, wire only the listeners that can run, compile and run the full suite, and leave a curated diff for the person to review and commit. Use in the HITL loop after the models change and before the test data and the board; never in the AFK loop.
 ---
 

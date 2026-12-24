@@ -275,17 +275,20 @@ agents in a worktree inside a container and has loop templates; the board and th
 
 ## Reference
 
+The seven skills marked ✋ run only when you type their name (`disable-model-invocation: true`): they need your answers or
+change what you approve, so an agent never starts one by itself. The others are also used by the agents.
+
 | Skill | Loop | What it does |
 |---|---|---|
-| [zenwave-grill-domain](skills/zenwave-grill-domain/SKILL.md) | HITL | new project: interview from brief to glossary and ADRs, then a draft of every ZFL flow and ZDL model; existing project: the new flow's ZFL only |
-| [zenwave-extend-models](skills/zenwave-extend-models/SKILL.md) | HITL | existing project: takes a new ZFL flow and adds to each existing ZDL what the flow needs, change list first |
-| [zenwave-grill-models](skills/zenwave-grill-models/SKILL.md) | HITL | challenge the models; resolve open questions |
-| [zenwave-regenerate](skills/zenwave-regenerate/SKILL.md) | HITL | after a model change on existing code: regenerate in a scratch worktree, merge only what the change adds, stub the rest |
-| [zenwave-test-data](skills/zenwave-test-data/SKILL.md) | HITL | one consistent example per entity, `data.sql` and JSON |
-| [zenwave-test-scenarios](skills/zenwave-test-scenarios/SKILL.md) | HITL | a fixture chain per precondition, branch and outcome |
+| ✋ [zenwave-grill-domain](skills/zenwave-grill-domain/SKILL.md) | HITL | new project: interview from brief to glossary and ADRs, then a draft of every ZFL flow and ZDL model; existing project: the new flow's ZFL only |
+| ✋ [zenwave-extend-models](skills/zenwave-extend-models/SKILL.md) | HITL | existing project: takes a new ZFL flow and adds to each existing ZDL what the flow needs, change list first |
+| ✋ [zenwave-grill-models](skills/zenwave-grill-models/SKILL.md) | HITL | challenge the models; resolve open questions |
+| ✋ [zenwave-regenerate](skills/zenwave-regenerate/SKILL.md) | HITL | after a model change on existing code: regenerate in a scratch worktree, merge only what the change adds, stub the rest |
+| ✋ [zenwave-test-data](skills/zenwave-test-data/SKILL.md) | HITL | one consistent example per entity, `data.sql` and JSON |
+| ✋ [zenwave-test-scenarios](skills/zenwave-test-scenarios/SKILL.md) | HITL | a fixture chain per precondition, branch and outcome |
 | [zenwave-tasks-from-code-and-models](skills/zenwave-tasks-from-code-and-models/SKILL.md) | HITL, exit | the board when code exists, from the code and the models; the final check |
 | [zenwave-tasks-from-models](skills/zenwave-tasks-from-models/SKILL.md) | HITL, exit | the board when there is no code yet; the final check |
-| [zenwave-gate-check](skills/zenwave-gate-check/SKILL.md) | gate | the checklist before tagging the baseline |
+| ✋ [zenwave-gate-check](skills/zenwave-gate-check/SKILL.md) | gate | the checklist before tagging the baseline |
 | [zenwave-implement-task](skills/zenwave-implement-task/SKILL.md) | AFK | one task, test first, focused tests only |
 | [zenwave-review-slice](skills/zenwave-review-slice/SKILL.md) | AFK | one slice, full suite, model and standards axes |
 | [zenwave-model-gap](skills/zenwave-model-gap/SKILL.md) | AFK, HITL | write a question instead of changing a model |

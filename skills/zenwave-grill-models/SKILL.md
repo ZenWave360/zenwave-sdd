@@ -1,5 +1,6 @@
 ---
 name: zenwave-grill-models
+disable-model-invocation: true
 description: Challenge the ZFL flows and ZDL models of a project before they are approved - lint and identity checks, then a hunt for contradictions, missing correlations and lineage, events nobody handles, branches with no end, uncompensated side effects, timers with no stop, use cases the models do not fulfil, glossary drift and ADR conflicts - and grill the person on each, round by round, until every open decision is taken. Use in the HITL loop after drafting or changing models, before generating test data and the board, and to resolve an open question (docs/questions/Q-xx.md).
 ---
 

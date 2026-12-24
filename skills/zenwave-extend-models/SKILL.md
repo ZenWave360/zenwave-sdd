@@ -1,5 +1,6 @@
 ---
 name: zenwave-extend-models
+disable-model-invocation: true
 description: Brownfield modeling - take a new ZFL business flow, written with zenwave-grill-domain on top of a running system, and bring every existing ZDL up to it - the new commands, events, listeners, calls, entities, fields, enum values, states and transitions each bounded context needs for that flow - showing the change list and its impact on existing flows, contracts and data before editing, changing the ZDL additively, and linting. Use in the HITL loop of an existing project, after the new flow's ZFL exists; for a new project zenwave-grill-domain drafts all the models itself.
 ---
 

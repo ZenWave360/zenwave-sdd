@@ -1,5 +1,6 @@
 ---
 name: zenwave-test-data
+disable-model-invocation: true
 description: Generate or refresh the basic test data of a ZenWave-generated Spring Boot + JPA backend - src/test/resources/data.sql for the repository integration tests and src/test/resources/data/jpa/<Entity>/<n>.json for the in-memory service tests - from the DDL Hibernate actually runs, with one consistent example per entity so both files load and agree with each other. Use after (re)generating code, after changing ZDL entities, or when data.sql / fixture JSON is missing, stale or fails to load. For one fixture per command precondition, alternative branch and failure path, use zenwave-test-scenarios instead.
 ---
 
