@@ -304,7 +304,8 @@ change what you approve, so an agent never starts one by itself. The others are 
 | `docs/backlog.md` | work no model asks for; only you change it, agents propose items |
 | `.zenwave/routing.md` | which worker and model take each kind of work, the limits, the protected files |
 | `.zenwave/bin/` | the ZDL lint (`lint-zdl.sh`) and the board check (`check-board.sh`) |
-| `.zenwave/work/`, `.zenwave/handoff/` | the orchestrator's clones, prompts, reports and logs (not committed) |
+| `.zenwave/work/` | the orchestrator's clones (not committed) |
+| `.zenwave/handoff/<flow>/` | the record of each AFK run: `log.md` (ledger), `quota.md`, `prompts/`, `reports/` and `regen-reference-*.patch` are committed; `logs/` and raw worker output are not |
 
 Licence: [MIT](LICENSE). The grilling skills include Matt Pocock's `grilling` skill verbatim, under its own MIT
 licence ([templates/grilling/](templates/grilling/)).

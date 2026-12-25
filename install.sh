@@ -106,11 +106,20 @@ else
   printf '\n%s\n' "$section" >> AGENTS.md; note "added the zenwave-sdd section to AGENTS.md"
 fi
 
-# The orchestrator's clones and handoff files are never committed.
+# The orchestrator's clones are never committed. Of its handoff, the ledger (log.md, quota.md), the prompts, the
+# reports and the regeneration reference patches are committed: they are the record of the AFK run. Logs and raw
+# worker output (logs/, *.json, *.err) are not.
 touch .gitignore
 [[ -s .gitignore && -n "$(tail -c 1 .gitignore)" ]] && printf '\n' >> .gitignore
-for ignored in .zenwave/work/ .zenwave/handoff/; do
-  grep -qxF "$ignored" .gitignore || { printf '%s\n' "$ignored" >> .gitignore; note "ignored $ignored"; }
+# Earlier versions ignored the whole handoff with this line; it also defeats the exceptions below, so it goes.
+if grep -qxF '.zenwave/handoff/' .gitignore; then
+  { grep -vxF '.zenwave/handoff/' .gitignore || true; } > .gitignore.tmp   # grep exits 1 when no other line is left
+  mv .gitignore.tmp .gitignore
+  note "stopped ignoring the whole .zenwave/handoff/ (ledger, prompts and reports are now committed)"
+fi
+for ignored in .zenwave/work/ '.zenwave/handoff/*/*' '!.zenwave/handoff/*/log.md' '!.zenwave/handoff/*/quota.md' \
+               '!.zenwave/handoff/*/prompts/' '!.zenwave/handoff/*/reports/' '!.zenwave/handoff/*/regen-reference-*.patch'; do
+  grep -qxF "$ignored" .gitignore || { printf '%s\n' "$ignored" >> .gitignore; note "gitignore: $ignored"; }
 done
 
 echo "$version" > .zenwave/zenwave-sdd.version
