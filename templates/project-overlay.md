@@ -67,7 +67,7 @@ export JAVA_HOME=<jdk>
 # <after generation: full suite takes about N minutes, needs Docker / Testcontainers / ...>
 ./mvnw -q verify
 # lint the models
-bash .zenwave/bin/lint-zdl.sh --strict <zdl files>
+bash .zenwave/bin/lint-zdl.sh --strict <zdl and zfl files>
 # export the Hibernate DDL (JPA)
 bash .claude/skills/zenwave-test-data/scripts/export-ddl.sh
 ```

@@ -51,7 +51,7 @@ not guess a location, and do not plan from a subset of the inputs: say which one
 If the stack is not decided, the first questions are for the person: language, framework, persistence, how contexts
 talk (in-process, broker), how tests run. Record the answers that qualify as ADRs.
 
-Lint the ZDL first (`bash .zenwave/bin/lint-zdl.sh --strict <zdl files>`) and check the ZFL/ZDL identities, as in
+Lint the models first (`bash .zenwave/bin/lint-zdl.sh --strict <zdl files> <flow.zfl>`) and check the ZFL/ZDL identities, as in
 `zenwave-grill-models`. Model problems are questions, not tasks. If the folder you were given holds some code after
 all, use `zenwave-tasks-from-code-and-models`.
 

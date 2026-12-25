@@ -159,7 +159,8 @@ comments beside it. When the grilling did not give the words, ask for them; neve
 **Then link the use cases.** Fill in the `Model` of each one, to its flow or straight to its ZDL element.
 
 **Lint** every ZDL ([lint.md](references/zenwave-languages/lint.md)) and fix the errors and the `--strict` warnings
-until it is clean. If the lint cannot run (no `jbang zw` with the `Lint` plugin), say so: the models are not
+until it is clean. Then lint every ZFL: fix the errors, and take each warning of the model checker (`zfl.explore.*`) to the
+person, with the steps that lead to it. If the lint cannot run (no `jbang zw` with the `Lint` plugin), say so: the models are not
 validated.
 
 **Quality pass.** Run the checklist at the end of modeling-rules.md on each ZDL, and check every ZFL against the

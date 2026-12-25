@@ -57,13 +57,14 @@ regeneration left out (its report, or `.zenwave/handoff/<flow>/`) is a task.
 
 ## 2. The models hold
 
-Lint every ZDL the flow uses:
+Lint the flow and every ZDL it uses:
 
 ```bash
-bash .zenwave/bin/lint-zdl.sh --strict <zdl files>
+bash .zenwave/bin/lint-zdl.sh --strict <zdl files> <flow.zfl>
 ```
 
-Lint errors, and `zdl.data-lineage` warnings, are model gaps. Exit code 2 is a tooling problem: report it and stop.
+Lint errors, and `zdl.data-lineage` warnings, are model gaps. A warning of the model checker (`zfl.explore.*`) that
+nobody has decided is a question for the person, not a task. Exit code 2 is a tooling problem: report it and stop.
 
 Check the identities between ZFL and ZDL: each `@zdl(...)` path resolves, each command and event named in the flow
 exists in its ZDL, each `@compensates(x)` names a command. A mismatch is a model gap.

@@ -147,3 +147,5 @@ Install: Claude Code plugin; `npx skills add ZenWave360/zenwave-sdd` for Codex a
   orchestrator runs their check mode at the end of the flow.
 - D34. The orchestrator links every task, question and model element it names, in the integration worktree, because the
   person does not have the `afk/<flow>` branch in their checkout.
+- D35. `lint-zdl.sh` lints ZFL files too, with the model checker (zenwave-sdk 2.12.0). Its warnings never fail a run or
+  a gate: they are questions for the person, who decides each one.

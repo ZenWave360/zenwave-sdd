@@ -789,7 +789,15 @@ For how a flow becomes ZDL models (one model per system, commands, events, direc
 
 ## Lint rules
 
-ZFL is checked by the ZenWave editor (the IntelliJ and VS Code plugins), as you type. The command-line lint, `jbang zw -p Lint`, checks ZDL files only, not ZFL: see the [ZDL page](https://www.zenwave360.io/docs/event-driven-design/zenwave-domain-language.md#lint).
+ZFL is checked by the ZenWave editor (the IntelliJ and VS Code plugins), as you type, and from the command line, for terminals, agents and CI, by the `Lint` plugin of ZenWave SDK (2.12.0 or newer), one ZFL file per run:
+
+```shell
+jbang zw -p Lint zflFile=<file.zfl> [format=text|json|sarif] [strict=true]
+```
+
+It reads the ZDL of each system from its `@zdl(...)`, relative to the ZFL file; one that cannot be read is an error. The options and exit codes are those of the [ZDL lint](https://www.zenwave360.io/docs/event-driven-design/zenwave-domain-language.md#lint).
+
+After these checks it runs a model checker: it explores every order in which the events and timers of the flow can happen, over the lifecycles of its ZDLs. Its findings are warnings: a flow that stops with no `end` reached, an `end` reached with an unexpected state, a command that runs in a state none of its transitions covers, an event nobody handles, a state or outcome never reached. Each one lists the steps that lead to it; with `format=json` they also come as a Mermaid sequence diagram.
 
 These are the checks on the ZFL file alone:
 

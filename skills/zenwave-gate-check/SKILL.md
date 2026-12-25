@@ -18,8 +18,9 @@ wrong and how to fix it, or 👤 for what only the person can confirm.
 
 ### Models
 
-1. **Lint is clean** for every ZDL of the flow: `bash .zenwave/bin/lint-zdl.sh --strict <files>`.
-   No errors; list the warnings.
+1. **Lint is clean** for every ZDL of the flow and for its ZFL: `bash .zenwave/bin/lint-zdl.sh --strict <files>`.
+   No errors; list the warnings. Those of the model checker (`zfl.explore.*`) do not fail the item: list them with what
+   was decided about each, or as 👤 when you find no decision.
 2. **ZFL and ZDL agree**: every `@zdl(...)` path resolves, every command and event of the flow exists in its ZDL,
    every `@compensates(x)` names a command.
 3. **No open questions** of this flow in `docs/questions/` (`status: open`, with `flow:` this one or `all`), or each

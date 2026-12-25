@@ -225,9 +225,11 @@ your project changed on purpose (generated files you fixed or removed) in the ov
 
 ## 7. Linting the models
 
-`jbang zw lint` (zenwave-sdk 2.8.0+) checks syntax, unknown types and events, unresolved clients, listener and call
+`jbang zw -p Lint` (zenwave-sdk 2.8.0+) checks syntax, unknown types and events, unresolved clients, listener and call
 targets, lifecycle states, and with `--strict` data lineage and mixed bindings. Exit 0 clean, 1 findings, 2 the tool
-failed. The skills call it through `.zenwave/bin/lint-zdl.sh` (installed by `install.sh`), which writes
+failed. With zenwave-sdk 2.12.0+ it takes ZFL files too: it checks the flow, then against its ZDLs, and runs a model
+checker that explores every order of events and timers. Those findings are warnings that never fail the run: each one
+comes with the steps that lead to it, for you to decide. The skills call it through `.zenwave/bin/lint-zdl.sh` (installed by `install.sh`), which writes
 `target/zdl-lint/<name>.json`; how to read the report is in `templates/zenwave-languages/lint.md`.
 
 ### The modeling rules

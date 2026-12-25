@@ -28,13 +28,18 @@ project's shape (microservices or modulith), and the grammars as the last word o
 ## 2. Deterministic checks first
 
 ```bash
-bash .zenwave/bin/lint-zdl.sh --strict <zdl files>
+bash .zenwave/bin/lint-zdl.sh --strict <zdl and zfl files>
 ```
 
 Lint errors and `zdl.data-lineage` warnings go to the top of the list. Then the identities: every `@zdl(...)` path
 resolves, every command and event in a flow exists in its ZDL, every `@compensates(x)` names a command, every
 `systems` entry matches a service, every link of a use case names a file and an element that exist. These are facts: fix the list, don't ask about them, except to ask whether to
 apply the obvious fix.
+
+The model checker's warnings on each ZFL (`zfl.explore.*`, [lint.md](references/zenwave-languages/lint.md)) are not:
+each one is a path the flow can take. Read its `trace`, discard the ones that another flow of the project answers (a
+state that only that flow reaches), and add the rest to the findings of step 3. Ask about each with the path in the
+words of the business, and show its `mermaid` diagram when the order of the steps matters.
 
 ## 3. Hunt
 

@@ -32,5 +32,38 @@ Rule ids: `zdl.syntax`, `zdl.parser`, `zdl.transition-state`, `zdl.lifecycle-ini
 `zdl.unknown-type|event|input|output|aggregate`, `zdl.semantic`, `zdl.reference-unresolved`, `zdl.calls-command`,
 `zdl.listener-event`, `zdl.mixed-event-binding`, `zdl.data-lineage`.
 
-The lint checks the ZDL files. It does not check the ZFL: the ZenWave editor checks ZFL files, and the ZFL page lists
-those checks. Without the editor, read the flow against the ZFL guide and the example.
+## ZFL files
+
+```bash
+jbang zw -p Lint zflFile=<file.zfl> format=json
+```
+
+The same plugin (ZenWave SDK 2.12.0 or newer), report and exit codes, one ZFL file per run. `lint-zdl.sh` takes `.zfl`
+files too, and writes `target/zdl-lint/<name>.zfl.json`. The ZDL of each system is read from its `@zdl(...)`, relative to
+the ZFL file: lint and fix the ZDLs first.
+
+- **Errors** (`zfl.syntax`, `zfl.parser`, `zfl.semantic`, `zfl.zdl-not-found`, `zfl.zdl-invalid`): fix them. Only the
+  first syntax error is reported, and nothing else is checked until it is fixed.
+- **Warnings of the flow against its ZDLs** (`zfl.semantic`, `zfl.lint`, `zfl.walk`): fix them, or say why not.
+- **Warnings of the model checker** (`zfl.explore.E1` to `E8`): it explores every order in which events and timers can
+  happen. Each finding has `trace`, the steps that lead to it, and most have `mermaid`, the same steps as a sequence
+  diagram. They are questions about the design, not errors to silence: read the trace, and let the person decide. Never
+  change a model only to make one go away.
+
+| Rule | What it found |
+|---|---|
+| `zfl.explore.E1` | the flow stops and no `end` was reached |
+| `zfl.explore.E2` | more than one `end` outcome is reached |
+| `zfl.explore.E3` | an `end` is reached while an aggregate is not in the state it expects |
+| `zfl.explore.E4` | a cycle that never finishes |
+| `zfl.explore.E5` | a command runs while its aggregate is in a state that no `from` covers |
+| `zfl.explore.E6` | never reached: a state, a `@transition`, an `end`, a `do` block, a timer, an `on` |
+| `zfl.explore.E7` | a response the called command does not declare, or an event nobody consumes that is not an `end` |
+| `zfl.explore.E8` | an event triggers a transition of an aggregate that does not exist yet |
+| `zfl.explore.incomplete` | a note: the flow was not fully explored, and why |
+
+E6 is often not a problem: a flow only uses part of a lifecycle, and the states that other flows reach show up here. One
+that no flow of the project reaches is worth a question.
+
+The lint does not check yet that each service and command of the flow exists in its ZDL, nor that each emitted event is
+in the `withEvents` of its method: the editor does. Without it, check those by reading.

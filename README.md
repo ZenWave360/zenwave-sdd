@@ -55,7 +55,7 @@ articles [Reading Markdown is the bottleneck](https://ivangsa.com/articles/sdd-m
 ```
 
 It installs the skills for each agent (`.claude/skills`, `.agents/skills`, `.grok/skills`), the `orchestrator`,
-`implementer` and `reviewer` agents (`.claude/agents`), and two checkers (`.zenwave/bin`: the ZDL lint and the board
+`implementer` and `reviewer` agents (`.claude/agents`), and two checkers (`.zenwave/bin`: the lint of the models and the board
 check). It creates, only if missing, `docs/zenwave-sdd-overlay.md`, `.zenwave/routing.md`, `AGENTS.md` and `CLAUDE.md`.
 
 **1.2 Fill in the overlay** and look at the routing if you plan to use a multi-agent/multi-model setup
@@ -303,7 +303,7 @@ change what you approve, so an agent never starts one by itself. The others are 
 | `docs/scope.md` | what the product does not do, on purpose: "Out" and "Not now" |
 | `docs/backlog.md` | work no model asks for; only you change it, agents propose items |
 | `.zenwave/routing.md` | which worker and model take each kind of work, the limits, the protected files |
-| `.zenwave/bin/` | the ZDL lint (`lint-zdl.sh`) and the board check (`check-board.sh`) |
+| `.zenwave/bin/` | the lint of ZDL and ZFL files, model checker included (`lint-zdl.sh`), and the board check (`check-board.sh`) |
 | `.zenwave/work/` | the orchestrator's clones (not committed) |
 | `.zenwave/handoff/<flow>/` | the record of each AFK run: `log.md` (ledger), `quota.md`, `prompts/`, `reports/` and `regen-reference-*.patch` are committed; `logs/` and raw worker output are not |
 

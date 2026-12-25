@@ -41,7 +41,7 @@ The person points at the new ZFL flow. From the overlay (`docs/zenwave-sdd-overl
 
 If a path does not resolve, ask. Do not guess where the models are.
 
-Run the lint on the existing ZDL first ([lint.md](references/zenwave-languages/lint.md)) to know the starting point:
+Run the lint on the existing ZDL and ZFL first ([lint.md](references/zenwave-languages/lint.md)) to know the starting point:
 do not mix new findings with old ones.
 
 ## 2. What the flow asks of each context
@@ -109,6 +109,9 @@ Wait for the person's go on the whole list.
 
 1. **Lint** every ZDL you changed and every ZDL that refers to one of them (`zdl client`). You may not add findings
    to the baseline of step 1. Fix the errors and the `--strict` warnings of your changes.
+   Then lint the new ZFL and every flow that uses a ZDL you changed: fix the errors, and show the person each new
+   warning of the model checker (`zfl.explore.*`) with the steps that lead to it. They decide; never change a model
+   only to silence one.
 2. **The new flow resolves**: every system, command and event of the new ZFL exists in its ZDL, and every field of every
    event-triggered command has a source.
 3. **Existing flows still hold**: their commands and events still resolve, no `when` policy became ambiguous, the
