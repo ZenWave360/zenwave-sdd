@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 
 # Files, copied when SKILL.md links references/<file>.
 shared=(board-format.md question-format.md grilling.md glossary-format.md adr-format.md use-case-format.md
-        generated-code.md)
+        event-models.md generated-code.md)
 # Folders, copied whole when SKILL.md links anything under references/<folder>/, or when grilling.md is used
 # (it links into both).
 folders=(zenwave-languages grilling)

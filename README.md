@@ -10,7 +10,7 @@
 
 - **Human in the loop (HITL).** 
   - Discover your business with Domain-Driven Design techniques along with agentic interviews.
-  - Model your domain using: ZFL for the business flows, ZDL for each bounded context, OpenAPI and AsyncAPI for the contracts.
+  - Model your domain using: ZDL for each bounded context, event models for what each person sees and does, ZFL for the processes the system coordinates, OpenAPI and AsyncAPI for the contracts.
   - Navigate and explore your models using ZenWave Platform for VSCode
   - Challenge your models assisted by your best AI agents.
   - Generate Test data for each use case. Behaviour-Driven development by example.
@@ -93,7 +93,8 @@ commands, events, outcomes and rules are decided. When you confirm the understan
 - `docs/domain.md`, a one-page summary with the list of flows
 - `docs/scope.md`, what the product does not do, on purpose
 - `docs/questions/`, what you could not decide yet
-- one ZFL file per business flow
+- one event model per person and task: what they see, ask for and see next
+- one ZFL file per business process that the system coordinates, if there are any
 - one ZDL per bounded context, in your deployment shape, linted
 
 You review and change them; nobody writes the first version by hand.
@@ -103,14 +104,14 @@ bring the existing ZDL up to it:
 
 ```text
 /zenwave-grill-domain docs/refund-flow-notes.md
-/zenwave-extend-models refund-flow.zfl
+/zenwave-extend-models refund-flow.zfl     # or the event model, when there is no ZFL
 ```
 
 `zenwave-grill-domain` interviews you about the new flow against the existing models, reusing their commands and
 events where they fit. It generates:
 
 - the new or changed use cases, `GLOSSARY.md` entries and ADRs
-- the new ZFL flow
+- the new event model, and the new ZFL flow if it needs one
 
 `zenwave-extend-models` reads the new flow and works out what each existing ZDL needs for it. It shows you the change
 list first, each change as additive, behavior or breaking and what it touches (other flows, consumers, stored data).
@@ -280,8 +281,8 @@ change what you approve, so an agent never starts one by itself. The others are 
 
 | Skill | Loop | What it does |
 |---|---|---|
-| ✋ [zenwave-grill-domain](skills/zenwave-grill-domain/SKILL.md) | HITL | new project: interview from brief to glossary and ADRs, then a draft of every ZFL flow and ZDL model; existing project: the new flow's ZFL only |
-| ✋ [zenwave-extend-models](skills/zenwave-extend-models/SKILL.md) | HITL | existing project: takes a new ZFL flow and adds to each existing ZDL what the flow needs, change list first |
+| ✋ [zenwave-grill-domain](skills/zenwave-grill-domain/SKILL.md) | HITL | new project: interview from brief to glossary and ADRs, then a draft of every ZDL, event model and ZFL flow; existing project: the event model and ZFL of the new flow only |
+| ✋ [zenwave-extend-models](skills/zenwave-extend-models/SKILL.md) | HITL | existing project: takes a new flow, a ZFL or an event model, and adds to each existing ZDL what the flow needs, change list first |
 | ✋ [zenwave-grill-models](skills/zenwave-grill-models/SKILL.md) | HITL | challenge the models; resolve open questions |
 | ✋ [zenwave-regenerate](skills/zenwave-regenerate/SKILL.md) | HITL | after a model change on existing code: regenerate in a scratch worktree, merge only what the change adds, stub the rest |
 | ✋ [zenwave-test-data](skills/zenwave-test-data/SKILL.md) | HITL | one consistent example per entity, `data.sql` and JSON |
@@ -303,7 +304,7 @@ change what you approve, so an agent never starts one by itself. The others are 
 | `docs/scope.md` | what the product does not do, on purpose: "Out" and "Not now" |
 | `docs/backlog.md` | work no model asks for; only you change it, agents propose items |
 | `.zenwave/routing.md` | which worker and model take each kind of work, the limits, the protected files |
-| `.zenwave/bin/` | the lint of ZDL and ZFL files, model checker included (`lint-zdl.sh`), and the board check (`check-board.sh`) |
+| `.zenwave/bin/` | the lint of ZDL files, ZFL files and event models, model checker included (`lint-zdl.sh`), and the board check (`check-board.sh`) |
 | `.zenwave/work/` | the orchestrator's clones (not committed) |
 | `.zenwave/handoff/<flow>/` | the record of each AFK run: `log.md` (ledger), `quota.md`, `prompts/`, `reports/` and `regen-reference-*.patch` are committed; `logs/` and raw worker output are not |
 

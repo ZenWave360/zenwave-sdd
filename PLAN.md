@@ -149,3 +149,12 @@ Install: Claude Code plugin; `npx skills add ZenWave360/zenwave-sdd` for Codex a
   person does not have the `afk/<flow>` branch in their checkout.
 - D35. `lint-zdl.sh` lints ZFL files too, with the model checker (zenwave-sdk 2.12.0). Its warnings never fail a run or
   a gate: they are questions for the person, who decides each one.
+
+## Update (2026-12-25): event models
+
+- D36. Always ZDL; an event model (Mermaid `eventmodeling`, in Markdown) for what a person walks through; ZFL only when the
+  business needs the system to wait, retry, join, undo or keep an order. The question is "who takes the next step?".
+  It narrows D1 and D25 for the modeling part. `templates/event-models.md` is the guide.
+- D37. `lint-zdl.sh` lints event models too. Their warnings never fail a run or a gate, like those of a ZFL (D35).
+- Not done: the board, the orchestrator, the test data and the reviews still take one ZFL flow as the unit of work (D1).
+  A use case with only an event model has no board of its own yet.

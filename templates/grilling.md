@@ -14,7 +14,7 @@ Matt Pocock pairs grilling with his `domain-modeling` skill; here it is replaced
 - **Use case**: when its actor, goal and ends are settled ([use-case-format.md](use-case-format.md)).
 - **ADR**: only when the decision is hard to reverse, surprising without context, and the result of a real
   trade-off ([adr-format.md](adr-format.md)). Offer it; the person accepts.
-- **Models**: ZFL and ZDL, in the languages of [zenwave-languages/](zenwave-languages/README.md). In the HITL loop an
+- **Models**: ZDL, ZFL and event models, in the languages of [zenwave-languages/](zenwave-languages/README.md). In the HITL loop an
   agent edits a model only when the person asks for that change; otherwise list the change for them.
 
 ## Sharpen the language

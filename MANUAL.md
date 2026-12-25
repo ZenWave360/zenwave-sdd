@@ -14,8 +14,10 @@ The [README](README.md) is the step by step. This is the method behind it, and t
 
 ## 1. Principles
 
-- **The models are the spec.** ZFL says when and why (flows, policies, outcomes, compensations, timers); ZDL says
-  what (aggregates, lifecycles, commands, events, listeners, calls); OpenAPI and AsyncAPI are the contracts. A medium
+- **The models are the spec.** ZDL says what (aggregates, lifecycles, commands, events, listeners, calls); the event
+  models say what a person sees, asks for and sees next; ZFL says when and why, for the processes the system
+  coordinates (policies, outcomes, compensations, timers). A project may have no ZFL
+  ([which model says what](templates/event-models.md)). OpenAPI and AsyncAPI are the contracts. A medium
   service fits in a couple of hundred lines that a person can read and approve, which is what prose specs cannot give
   you at the speed an LLM writes them.
 - **People decide, agents look things up.** In the HITL loop the agents find the questions and you answer them. Facts
@@ -44,8 +46,8 @@ The [README](README.md) is the step by step. This is the method behind it, and t
 
 | Step | Skill | Output | Who decides |
 |---|---|---|---|
-| Discovery and first models (new project) | `zenwave-grill-domain` | `use-cases/`, `GLOSSARY.md`, `docs/adr/`, `docs/domain.md`, then one `*.zfl` per flow and one `*.zdl` per bounded context | you, answering rounds of questions; you review the draft |
-| A new flow (existing project) | `zenwave-grill-domain`, then `zenwave-extend-models` | the new `*.zfl`, glossary entries and ADRs; then the change list and additive changes to the existing `*.zdl` | you, answering the grilling, then on the change list before it edits |
+| Discovery and first models (new project) | `zenwave-grill-domain` | `use-cases/`, `GLOSSARY.md`, `docs/adr/`, `docs/domain.md`, then one `*.zdl` per bounded context, one event model per person and task, and one `*.zfl` per process that needs it | you, answering rounds of questions; you review the draft |
+| A new flow (existing project) | `zenwave-grill-domain`, then `zenwave-extend-models` | the new event model and `*.zfl`, glossary entries and ADRs; then the change list and additive changes to the existing `*.zdl` | you, answering the grilling, then on the change list before it edits |
 | Challenge | `zenwave-grill-models` | model changes, ADRs, glossary entries | you |
 | Projections | ZenWave IDE plugin | diagrams, state machines, contracts | you, by looking |
 | Generate | ZenWave SDK (`zenwave-scripts.zw`); after a model change on existing code, on your own or with `zenwave-regenerate` | structure, APIs, test skeletons; on existing code, a curated diff plus compile stubs | deterministic; you review and commit the diff |
@@ -229,7 +231,8 @@ your project changed on purpose (generated files you fixed or removed) in the ov
 targets, lifecycle states, and with `--strict` data lineage and mixed bindings. Exit 0 clean, 1 findings, 2 the tool
 failed. With zenwave-sdk 2.12.0+ it takes ZFL files too: it checks the flow, then against its ZDLs, and runs a model
 checker that explores every order of events and timers. Those findings are warnings that never fail the run: each one
-comes with the steps that lead to it, for you to decide. The skills call it through `.zenwave/bin/lint-zdl.sh` (installed by `install.sh`), which writes
+comes with the steps that lead to it, for you to decide. It also takes event models (Mermaid `eventmodeling` diagrams, in
+Markdown or alone), and checks them against the ZDL and the ZFL: see [event-models.md](templates/event-models.md). The skills call it through `.zenwave/bin/lint-zdl.sh` (installed by `install.sh`), which writes
 `target/zdl-lint/<name>.json`; how to read the report is in `templates/zenwave-languages/lint.md`.
 
 ### The modeling rules

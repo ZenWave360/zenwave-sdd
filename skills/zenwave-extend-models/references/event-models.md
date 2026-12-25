@@ -1,0 +1,92 @@
+# Event models, and which model says what
+
+Three models, each with one job. Most projects need the first two; the third is for a few processes.
+
+| Model | It says | Write it |
+|---|---|---|
+| **ZDL**, one per bounded context | what exists: aggregates, commands, events, rules, states | always |
+| **Event model**, one per person and task | what a person sees, asks for and sees next | for every use case a person walks through |
+| **ZFL**, one per process | what the system does on its own, in which order, and what it undoes | only when the question below says so |
+
+## Who takes the next step?
+
+Ask it after each event:
+
+- **A person**: it goes in the event model.
+- **The system**: does the business need it to **wait, retry, join, undo or keep an order** between steps?
+  - No: a `@listener` in the ZDL that reacts is enough, also from one module to another ("when a booking is confirmed,
+    notify the citizen").
+  - Yes: a ZFL ("reserve the stock, authorize the payment, and release the stock if the payment fails or takes more
+    than 15 minutes").
+
+An event model may show as one step what a ZFL does behind it: the person asks for the order and sees it confirmed.
+Do not copy the steps of the ZFL into it.
+
+## The file
+
+Event Modeling, in the `eventmodeling` diagram of Mermaid, inside Markdown. One file is **one person and one task**
+(`citizen-booking.md`), in an `eventmodeling/` folder beside the other models. A heading for each thing the person does,
+and one diagram under it. The headings and the text are for the business; the diagram is checked against the ZDL.
+
+````markdown
+# Citizen: book and play
+
+## Find a free slot
+
+```mermaid
+eventmodeling
+
+tf 01 rmo Facilities.listOfferedFacilities
+tf 02 rmo Bookings.getSlotAvailability
+```
+
+## Book a slot
+
+```mermaid
+eventmodeling
+
+tf 01 ui Citizen.FreeSlots
+tf 02 cmd Bookings.bookSlot
+tf 03 evt Bookings.BookingConfirmed ->> 02
+tf 04 rmo Bookings.listMyBookings
+```
+````
+
+- `ui Actor.Screen` a screen, `cmd` a command, `evt` an event, `rmo` what is shown (a query of the ZDL), `pcr` a step the
+  system takes on its own. `tf` is a step and its number; `rf` is a step that starts again from something that had
+  already happened.
+- **Names are those of the ZDL**: `Module.command`, `Module.query`, `Module.Event`. The module is the last part of the `id`
+  of the ZDL. Add the service (`Module.Service.command`) only when two services have that name. An event of another
+  system is `External.Name`.
+- **Always write `->>`** from an event to the command that emits it, when there is more than one event. Without it
+  Mermaid draws the arrow from the nearest earlier step of another lane, which may be the wrong one. Two endings of one
+  command go in the same diagram, each event with its `->>` to the command.
+- **What the person needs has to be seen before**: the diagrams of a file are read in order, so show the query that
+  gives the data before the command that asks for them.
+- The data of a command are optional. When they help, `cmd Bookings.cancelBooking { id: String }` on one line, or
+  `[[Name]]` and a `data Name { ... }` block with one field per line. All the required fields, or none.
+- What the person decides there, and what they see when it fails, goes in the text below the diagram.
+
+## The check
+
+```bash
+bash .zenwave/bin/lint-zdl.sh <file.md|file.mmd|dir>...
+```
+
+It needs ZenWave SDK 2.12.0, and reads the ZDL and ZFL files under the folder where it runs. When they are somewhere
+else: `... -- zdlFiles=<folder>,<folder> zflFiles=<folder>`.
+
+- **Errors**: the event model and the ZDL say different things. `em.module-missing`, `em.command-missing`,
+  `em.view-missing`, `em.event-missing` and the like are a wrong name, or something the ZDL lacks. `em.event-not-emitted`
+  is an event that the command does not lead to. Do not guess which side is right: if it is not a typing mistake,
+  ask.
+- **Warnings** are questions for the person. They never fail the run:
+
+| Rule | The question |
+|---|---|
+| `em.input-not-shown` | the command needs data that no earlier step shows. Does the person type them, or is a step missing? |
+| `em.view-changes-state` | a query that changes something. Is it a query? |
+| `em.event-without-command` | nobody says who emits this event. Usually a `->>` is missing |
+| `em.belongs-in-zfl` | several automatic steps in a row, in no ZFL. Must they wait, retry, join, undo or keep an order? |
+
+A diagram where nothing has a module is a sketch, and is not checked: good for the first drawing with the business.

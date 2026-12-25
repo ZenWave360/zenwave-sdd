@@ -1,7 +1,7 @@
 ---
 name: zenwave-grill-domain
 disable-model-invocation: true
-description: Greenfield discovery to models - interview the person about a new domain, from a brief, PRD, Event Storming photos or meeting transcripts, until the use cases, business flows, bounded contexts, commands, events, outcomes and rules are decided, writing the use cases, GLOSSARY.md (with the ZFL/ZDL identifiers) and ADRs as decisions settle, and then draft all the models - one ZFL file per flow and one ZDL per bounded context - ready to be challenged with zenwave-grill-models. Use at the start of the HITL loop of a new project. In an existing project, use it to grill a new business flow against the existing models and write only its use cases and its ZFL; zenwave-extend-models then brings the existing ZDL up to it.
+description: Greenfield discovery to models - interview the person about a new domain, from a brief, PRD, Event Storming photos or meeting transcripts, until the use cases, business flows, bounded contexts, commands, events, outcomes and rules are decided, writing the use cases, GLOSSARY.md (with the ZFL/ZDL identifiers) and ADRs as decisions settle, and then draft all the models - one ZDL per bounded context, one event model per person and task, and a ZFL for each process that needs one - ready to be challenged with zenwave-grill-models. Use at the start of the HITL loop of a new project. In an existing project, use it to grill a new business flow against the existing models and write only its use cases, its event model and its ZFL if it needs one; zenwave-extend-models then brings the existing ZDL up to it.
 ---
 
 # Grill the domain
@@ -16,13 +16,13 @@ the first draft of every model:
 - `docs/domain.md`: a one-page summary: structure, rules, lifecycles, and the list of flows.
 - `docs/scope.md`: what the product does not do, on purpose.
 - `docs/questions/`: what the person could not decide yet.
-- **The models**, drafted after the person confirms the understanding: one ZFL file per business flow, and one ZDL per
-  bounded context, in the shape the project uses.
+- **The models**, drafted after the person confirms the understanding: one ZDL per bounded context, in the shape the
+  project uses; one event model per person and task; and one ZFL for each process that the system coordinates.
 
 Follow [grilling.md](references/grilling.md) for how to ask (it includes Matt Pocock's skill verbatim),
 [use-case-format.md](references/use-case-format.md), [glossary-format.md](references/glossary-format.md),
 [adr-format.md](references/adr-format.md) and [question-format.md](references/question-format.md) for what to write,
-and [the ZenWave languages](references/zenwave-languages/README.md) for the models. Write in the language of the
+[event-models.md](references/event-models.md) for which model says what and for the event models, and [the ZenWave languages](references/zenwave-languages/README.md) for the models. Write in the language of the
 person and of the repository's documents; identifiers stay in English unless an ADR says otherwise.
 
 ## Before the first round
@@ -43,8 +43,9 @@ of them, grill only that flow, against what exists:
 Ask first which use case it serves: a new one, or one that exists and changes. When the change needs no flow, only a
 command or a field, write or update the use case and hand over the change; do not invent a ZFL for it.
 
-Write the use cases, glossary entries and ADRs as usual, then only the new ZFL file. Do not edit the existing ZDL: hand over to
-`zenwave-extend-models`, which takes the new flow and brings each ZDL up to it.
+Write the use cases, glossary entries and ADRs as usual, then only the new or changed event model and, if the flow needs
+one, the new ZFL. Do not edit the existing ZDL: hand over to `zenwave-extend-models`, which takes them and brings each ZDL
+up to them.
 
 ## The design tree for a ZenWave domain
 
@@ -55,9 +56,11 @@ Walk these branches. Each answer opens the next ones; the order is a guide, not 
    around it). When an input leaves something out without saying which, ask. Who the actors are (people, other systems, the Scheduler).
 2. **Use cases**: what each actor wants to achieve, in business words, and every way it can end
    ([use-case-format.md](references/use-case-format.md)). The goal is in no model: ask for it. Challenge the list: a
-   step, an internal reaction or a screen is not a use case. For each one, decide whether it needs a flow or is a single
-   command of one context.
-3. **Business flows**: the use cases that need one, each from the actor's intent (`start`) to every way it can end
+   step, an internal reaction or a screen is not a use case. For each one, walk what the person sees, asks for and sees
+   next, and ask at each step **who takes the next one**
+   ([event-models.md](references/event-models.md#who-takes-the-next-step)): a person (event model), or the system
+   (a `@listener`, or a ZFL when it has to wait, retry, join, undo or keep an order).
+3. **Business flows**: only the processes that this question sends to a ZFL; there may be none. Each from the actor's intent (`start`) to every way it can end
    (`end` outcomes: success, rejection, cancellation, expiry). Name them. One flow per process that a person would
    explain separately. Every `end` outcome is covered by an end of its use case. A flow that serves no use case is a
    question.
@@ -114,10 +117,11 @@ challenges the result, and nobody has to write the first version of a model by h
 
 **Where.** The locations decided in branch 6, or the overlay's. Without a decision, these defaults (say which you
 used): use cases in `architecture/use-cases/<name>.md`; flows in `architecture/business-flows/<flow>.zfl`; ZDL in `architecture/models/<context>-domain-model.zdl`
-for a modulith, or `<context>-api/domain-model.zdl` for microservices (one folder per context, as the examples do).
+for a modulith, or `<context>-api/domain-model.zdl` for microservices (one folder per context, as the examples do);
+event models in `architecture/eventmodeling/<person>-<task>.md`.
 Never overwrite a model that exists without the person's say.
 
-**Flows first.** For each flow, write the ZFL with the guide and the example open:
+**Flows first**, if there are any. For each flow, write the ZFL with the guide and the example open:
 
 - the `systems` block with every context the flow touches, each with its `@zdl("...")` path and its services and
   commands; a policy whose owner is still undecided leaves `service` out;
@@ -150,6 +154,10 @@ topics in microservices:
 
 When a context takes part in several flows, write it once with the union of what the flows need.
 
+**Then the event models**, one Markdown file per person and task ([event-models.md](references/event-models.md)), with the
+names of the ZDLs just written. Writing them shows what the ZDL lacks: a screen with no query behind it, a command that
+asks for data nobody has shown. Those are questions for the person, not fields to invent.
+
 **Describe in business words.** A doc comment (`/** */`) on every flow, every step (`when`, `do`, `timer`) and every
 aggregate says what it is or why it happens, for someone who does not read code: the documents made for stakeholders
 print it as it is. No status codes, no-ops, retries of the transport or other elements' names there: that goes in `//`
@@ -160,7 +168,8 @@ comments beside it. When the grilling did not give the words, ask for them; neve
 
 **Lint** every ZDL ([lint.md](references/zenwave-languages/lint.md)) and fix the errors and the `--strict` warnings
 until it is clean. Then lint every ZFL: fix the errors, and take each warning of the model checker (`zfl.explore.*`) to the
-person, with the steps that lead to it. If the lint cannot run (no `jbang zw` with the `Lint` plugin), say so: the models are not
+person, with the steps that lead to it. Then lint the event models: fix the wrong names, and take each warning to the
+person. If the lint cannot run (no `jbang zw` with the `Lint` plugin), say so: the models are not
 validated.
 
 **Quality pass.** Run the checklist at the end of modeling-rules.md on each ZDL, and check every ZFL against the
@@ -172,7 +181,7 @@ and every `end` outcome of a flow is covered by an end of its use case.
 Tell the person: the files written, the open questions (`docs/questions/`, and every `TODO(question)`), the assumptions
 you had to make, and the work no model asks for that you would put in `docs/backlog.md`: only the person changes that
 file.
-For a new flow in an existing project, the next step is `zenwave-extend-models` on the new ZFL. Otherwise, the next
+For a new flow in an existing project, the next step is `zenwave-extend-models` on the new event model and ZFL. Otherwise, the next
 step is `zenwave-grill-models`, which challenges the models and asks the person about each finding, then
 generating the code (ZenWave SDK projects) and the test data.
 

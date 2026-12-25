@@ -1,13 +1,14 @@
 ---
 name: zenwave-extend-models
 disable-model-invocation: true
-description: Brownfield modeling - take a new ZFL business flow, written with zenwave-grill-domain on top of a running system, and bring every existing ZDL up to it - the new commands, events, listeners, calls, entities, fields, enum values, states and transitions each bounded context needs for that flow - showing the change list and its impact on existing flows, contracts and data before editing, changing the ZDL additively, and linting. Use in the HITL loop of an existing project, after the new flow's ZFL exists; for a new project zenwave-grill-domain drafts all the models itself.
+description: Brownfield modeling - take a new business flow, the ZFL or the event model written with zenwave-grill-domain on top of a running system, and bring every existing ZDL up to it - the new commands, events, listeners, calls, entities, fields, enum values, states and transitions each bounded context needs for that flow - showing the change list and its impact on existing flows, contracts and data before editing, changing the ZDL additively, and linting. Use in the HITL loop of an existing project, after the new flow's ZFL or event model exists; for a new project zenwave-grill-domain drafts all the models itself.
 ---
 
 # Extend the ZDL models for a new flow
 
 The system is running: it has code, ZFL flows and one ZDL per bounded context. A new business flow was decided and
-written as a ZFL file with `zenwave-grill-domain`. That flow asks things of the existing contexts that their ZDL does
+written with `zenwave-grill-domain`: as a ZFL, as an event model when no process of the system is needed
+([event-models.md](references/event-models.md)), or both. That flow asks things of the existing contexts that their ZDL does
 not have yet: a new command, an event, a listener, a field, a state. This skill reads the new flow and edits each ZDL
 so the flow can run on it.
 

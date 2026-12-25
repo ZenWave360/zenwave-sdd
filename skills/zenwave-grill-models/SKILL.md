@@ -1,7 +1,7 @@
 ---
 name: zenwave-grill-models
 disable-model-invocation: true
-description: Challenge the ZFL flows and ZDL models of a project before they are approved - lint and identity checks, then a hunt for contradictions, missing correlations and lineage, events nobody handles, branches with no end, uncompensated side effects, timers with no stop, use cases the models do not fulfil, glossary drift and ADR conflicts - and grill the person on each, round by round, until every open decision is taken. Use in the HITL loop after drafting or changing models, before generating test data and the board, and to resolve an open question (docs/questions/Q-xx.md).
+description: Challenge the ZFL flows, event models and ZDL models of a project before they are approved - lint and identity checks, then a hunt for contradictions, missing correlations and lineage, events nobody handles, branches with no end, uncompensated side effects, timers with no stop, use cases the models do not fulfil, glossary drift and ADR conflicts - and grill the person on each, round by round, until every open decision is taken. Use in the HITL loop after drafting or changing models, before generating test data and the board, and to resolve an open question (docs/questions/Q-xx.md).
 ---
 
 # Grill the models
@@ -16,8 +16,8 @@ change in this session; otherwise it lists the change for them. Never in the AFK
 
 ## 1. Inputs
 
-From the project overlay (`docs/zenwave-sdd-overlay.md`) or the repository: the ZFL flows, the ZDL of each bounded
-context, the API contracts, the use cases (`use-cases/`), `GLOSSARY.md`, `docs/adr/`, `docs/domain.md`,
+From the project overlay (`docs/zenwave-sdd-overlay.md`) or the repository: the ZFL flows, the event models
+([event-models.md](references/event-models.md)), the ZDL of each bounded context, the API contracts, the use cases (`use-cases/`), `GLOSSARY.md`, `docs/adr/`, `docs/domain.md`,
 `docs/scope.md` (what is left out on purpose is not a finding), and the open questions in `docs/questions/`. Which
 flows: the ones the person names, or all.
 
@@ -28,7 +28,7 @@ project's shape (microservices or modulith), and the grammars as the last word o
 ## 2. Deterministic checks first
 
 ```bash
-bash .zenwave/bin/lint-zdl.sh --strict <zdl and zfl files>
+bash .zenwave/bin/lint-zdl.sh --strict <zdl, zfl and event model files>
 ```
 
 Lint errors and `zdl.data-lineage` warnings go to the top of the list. Then the identities: every `@zdl(...)` path
@@ -40,6 +40,9 @@ The model checker's warnings on each ZFL (`zfl.explore.*`, [lint.md](references/
 each one is a path the flow can take. Read its `trace`, discard the ones that another flow of the project answers (a
 state that only that flow reaches), and add the rest to the findings of step 3. Ask about each with the path in the
 words of the business, and show its `mermaid` diagram when the order of the steps matters.
+
+The warnings of an event model (`em.*`, [event-models.md](references/event-models.md#the-check)) are questions too: add them
+to the findings.
 
 ## 3. Hunt
 
@@ -72,6 +75,13 @@ Read every model together and build the list of findings. For each flow path (fr
   use case covers, or an end no branch reaches; a goal the good end does not achieve; an actor that is not the
   `@actor` of the flow's `start`; a flow no use case links to. A project without use cases is one finding, not many:
   offer to write them, asking for each goal.
+- **Event models**, when the project has them: a use case a person walks through that has none; a screen with nothing
+  to show; a command after which the person sees nothing; a view on no screen; an ending or a business error of the
+  command that the person would meet and neither the diagram nor its text tells; a place where the event model and
+  `@ui(onSuccess)` send the person to different pages.
+- **The right model** ([who takes the next step](references/event-models.md#who-takes-the-next-step)): a ZFL that only
+  repeats what a `@listener` says, or automatic steps that must wait, retry, join, undo or keep an order and are in no
+  ZFL.
 - **Descriptions**: a flow, step or aggregate with no doc comment, one that only repeats its name, or one a person from
   the business would not understand (status codes, no-ops, event names). Ask for the words; the technical part moves
   to a `//` comment.
