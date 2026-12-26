@@ -160,3 +160,5 @@ Install: Claude Code plugin; `npx skills add ZenWave360/zenwave-sdd` for Codex a
   A use case with only an event model has no board of its own yet.
 - D38 (2026-12-26). `zenwave-models-from-events` derives the ZDLs when the event models come first. What an event model does not
   say (aggregates, states, rules, errors) is asked, never filled in. It runs only by hand, like the others of D33.
+  It also reads the Mermaid class and state diagrams beside them: classes give the data, and arrows are joined with commands in a table
+  that the person sees. What is not joined is a question, and the rest of the lifecycle is written.

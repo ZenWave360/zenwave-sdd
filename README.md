@@ -285,7 +285,7 @@ change what you approve, so an agent never starts one by itself. The others are 
 | Skill | Loop | What it does |
 |---|---|---|
 | ✋ [zenwave-grill-domain](skills/zenwave-grill-domain/SKILL.md) | HITL | new project: interview from brief to glossary and ADRs, then a draft of every ZDL, event model and ZFL flow; existing project: the event model and ZFL of the new flow only |
-| ✋ [zenwave-models-from-events](skills/zenwave-models-from-events/SKILL.md) | HITL | the event models came first: derives a ZDL for each module that has none, and asks for what an event model does not say |
+| ✋ [zenwave-models-from-events](skills/zenwave-models-from-events/SKILL.md) | HITL | the event models came first: derives a ZDL for each module that has none, and asks for what an event model does not say. It reads the Mermaid class and state diagrams beside them too |
 | ✋ [zenwave-extend-models](skills/zenwave-extend-models/SKILL.md) | HITL | existing project: takes a new flow, a ZFL or an event model, and adds to each existing ZDL what the flow needs, change list first |
 | ✋ [zenwave-grill-models](skills/zenwave-grill-models/SKILL.md) | HITL | challenge the models; resolve open questions |
 | ✋ [zenwave-regenerate](skills/zenwave-regenerate/SKILL.md) | HITL | after a model change on existing code: regenerate in a scratch worktree, merge only what the change adds, stub the rest |
