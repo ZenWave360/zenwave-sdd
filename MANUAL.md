@@ -47,6 +47,7 @@ The [README](README.md) is the step by step. This is the method behind it, and t
 | Step | Skill | Output | Who decides |
 |---|---|---|---|
 | Discovery and first models (new project) | `zenwave-grill-domain` | `use-cases/`, `GLOSSARY.md`, `docs/adr/`, `docs/domain.md`, then one `*.zdl` per bounded context, one event model per person and task, and one `*.zfl` per process that needs it | you, answering rounds of questions; you review the draft |
+| The event models came first | `zenwave-models-from-events` | one `*.zdl` for each module that has none, linted against the event models | you, answering what they do not say, then on the table of each module before it writes |
 | A new flow (existing project) | `zenwave-grill-domain`, then `zenwave-extend-models` | the new event model and `*.zfl`, glossary entries and ADRs; then the change list and additive changes to the existing `*.zdl` | you, answering the grilling, then on the change list before it edits |
 | Challenge | `zenwave-grill-models` | model changes, ADRs, glossary entries | you |
 | Projections | ZenWave IDE plugin | diagrams, state machines, contracts | you, by looking |

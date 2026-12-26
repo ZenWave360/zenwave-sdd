@@ -99,6 +99,9 @@ commands, events, outcomes and rules are decided. When you confirm the understan
 
 You review and change them; nobody writes the first version by hand.
 
+If you start from event models instead of a brief, `/zenwave-models-from-events docs/eventmodeling` derives the ZDLs from them, and
+asks for what they do not say: aggregates, states, rules and errors.
+
 **2.2 Add a flow to an existing project** (code and models already there). Instead of 2.1, grill the new flow, then
 bring the existing ZDL up to it:
 
@@ -276,12 +279,13 @@ agents in a worktree inside a container and has loop templates; the board and th
 
 ## Reference
 
-The seven skills marked ✋ run only when you type their name (`disable-model-invocation: true`): they need your answers or
+The eight skills marked ✋ run only when you type their name (`disable-model-invocation: true`): they need your answers or
 change what you approve, so an agent never starts one by itself. The others are also used by the agents.
 
 | Skill | Loop | What it does |
 |---|---|---|
 | ✋ [zenwave-grill-domain](skills/zenwave-grill-domain/SKILL.md) | HITL | new project: interview from brief to glossary and ADRs, then a draft of every ZDL, event model and ZFL flow; existing project: the event model and ZFL of the new flow only |
+| ✋ [zenwave-models-from-events](skills/zenwave-models-from-events/SKILL.md) | HITL | the event models came first: derives a ZDL for each module that has none, and asks for what an event model does not say |
 | ✋ [zenwave-extend-models](skills/zenwave-extend-models/SKILL.md) | HITL | existing project: takes a new flow, a ZFL or an event model, and adds to each existing ZDL what the flow needs, change list first |
 | ✋ [zenwave-grill-models](skills/zenwave-grill-models/SKILL.md) | HITL | challenge the models; resolve open questions |
 | ✋ [zenwave-regenerate](skills/zenwave-regenerate/SKILL.md) | HITL | after a model change on existing code: regenerate in a scratch worktree, merge only what the change adds, stub the rest |

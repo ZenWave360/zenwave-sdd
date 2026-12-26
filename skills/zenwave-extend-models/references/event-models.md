@@ -65,6 +65,10 @@ tf 04 rmo Bookings.listMyBookings
   gives the data before the command that asks for them.
 - The data of a command are optional. When they help, `cmd Bookings.cancelBooking { id: String }` on one line, or
   `[[Name]]` and a `data Name { ... }` block with one field per line. All the required fields, or none.
+  A brace opened on the line of the command and closed some lines below is a syntax error in Mermaid.
+- The fields of a view are optional too, and help before the ZDL exists: `rmo Bookings.listMyBookings { startsAt: LocalDateTime, status: String }`.
+  An array is `Type[]`, or `bookings: [{ status: String }]` with its fields. Once the ZDL has the view, take them out:
+  the ZDL is where they live. In Emlang, an array inside an inline list needs quotes: `players: 'Player[]'`.
 - What the person decides there, and what they see when it fails, goes in the text below the diagram.
 
 ## The check
@@ -78,15 +82,23 @@ else: `... -- zdlFiles=<folder>,<folder> zflFiles=<folder>`.
 
 - **Errors**: the event model and the ZDL say different things. `em.module-missing`, `em.command-missing`,
   `em.view-missing`, `em.event-missing` and the like are a wrong name, or something the ZDL lacks. `em.event-not-emitted`
-  is an event that the command does not lead to. Do not guess which side is right: if it is not a typing mistake,
+  is an event that the command does not lead to. When there is no ZDL at all, `em.module-missing` is only a note. Do not guess which side is right: if it is not a typing mistake,
   ask.
 - **Warnings** are questions for the person. They never fail the run:
 
 | Rule | The question |
 |---|---|
 | `em.input-not-shown` | the command needs data that no earlier step shows. Does the person type them, or is a step missing? |
+| `em.output-unknown`, `em.output-type` | the view writes a field that its query does not return, or with another type. Which one is right? |
+| `nav.destination-conflict` | after the command, the event model goes to one screen and the ZDL to another. The finding gives the `@ui(onSuccess)` that corrects the ZDL; if the ZDL is right, correct the event model |
 | `em.view-changes-state` | a query that changes something. Is it a query? |
 | `em.event-without-command` | nobody says who emits this event. Usually a `->>` is missing |
 | `em.belongs-in-zfl` | several automatic steps in a row, in no ZFL. Must they wait, retry, join, undo or keep an order? |
 
 A diagram where nothing has a module is a sketch, and is not checked: good for the first drawing with the business.
+
+## Seeing it as screens
+
+In VS Code, *Open Navigation Map* on an event model draws the screens of its folder: what each one shows, what the person can
+do there and where each result leads. It works before there is any ZDL, with the fields that the views and the commands
+write. `zenwave-models-from-events` then derives the ZDLs.

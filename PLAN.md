@@ -158,3 +158,5 @@ Install: Claude Code plugin; `npx skills add ZenWave360/zenwave-sdd` for Codex a
 - D37. `lint-zdl.sh` lints event models too. Their warnings never fail a run or a gate, like those of a ZFL (D35).
 - Not done: the board, the orchestrator, the test data and the reviews still take one ZFL flow as the unit of work (D1).
   A use case with only an event model has no board of its own yet.
+- D38 (2026-12-26). `zenwave-models-from-events` derives the ZDLs when the event models come first. What an event model does not
+  say (aggregates, states, rules, errors) is asked, never filled in. It runs only by hand, like the others of D33.
