@@ -58,6 +58,14 @@ tf 04 rmo Bookings.listMyBookings
 - **Names are those of the ZDL**: `Module.command`, `Module.query`, `Module.Event`. The module is the last part of the `id`
   of the ZDL. Add the service (`Module.Service.command`) only when two services have that name. An event of another
   system is `External.Name`.
+- **The lane may be the aggregate** instead of the module: `Customer.changeEmail`. Modules for a process between modules,
+  aggregates for the detail of one. When two modules have that aggregate, the module goes before it: `Shop_Customer.changeEmail`.
+- **An event is written only when someone cares about it.** This is not event sourcing: a command may go straight to what comes
+  back from it, the `rmo` right after it:
+  - `rmo Customer.CustomerOutput`, a type: the response, what the command returns in the ZDL. The page shows it.
+  - `rmo Customer.getCustomer`, a query: a redirect. The page goes there and loads.
+
+  It needs no `->>`. Mermaid may draw that arrow from the screen; write `->> <number of the command>` if the drawing matters.
 - **Always write `->>`** from an event to the command that emits it, when there is more than one event. Without it
   Mermaid draws the arrow from the nearest earlier step of another lane, which may be the wrong one. Two endings of one
   command go in the same diagram, each event with its `->>` to the command.
@@ -82,7 +90,7 @@ else: `... -- zdlFiles=<folder>,<folder> zflFiles=<folder>`.
 
 - **Errors**: the event model and the ZDL say different things. `em.module-missing`, `em.command-missing`,
   `em.view-missing`, `em.event-missing` and the like are a wrong name, or something the ZDL lacks. `em.event-not-emitted`
-  is an event that the command does not lead to. When there is no ZDL at all, `em.module-missing` is only a note. Do not guess which side is right: if it is not a typing mistake,
+  is an event that the command does not lead to. `em.response-type` is an `rmo` with a type that its command does not return. When there is no ZDL at all, `em.module-missing` is only a note. Do not guess which side is right: if it is not a typing mistake,
   ask.
 - **Warnings** are questions for the person. They never fail the run:
 

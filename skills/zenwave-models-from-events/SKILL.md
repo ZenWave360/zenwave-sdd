@@ -44,10 +44,13 @@ event, and write the modules into the event models once the person agrees.
 | In the event model | In the ZDL |
 |---|---|
 | the module of a command, view or event | one ZDL, `id` ending in its name |
+| an aggregate in that place, `Customer.changeEmail` or `Shop_Customer.changeEmail` | an `@aggregate` and a service for it. Which module has it is a question, unless `Shop_` or the text says it. Module or aggregate? If it is not clear, ask |
 | the service, `Module.Service.command` | that service. Without it, propose the services: one for each person who uses the module is a good start |
 | a command and its data | a method, and an `input` with those fields and types, `BookSlotInput` for `data BookSlot`. `id` is the parameter, not a field; any other, such as `templateId`, is a field |
 | an event with an arrow from the command, of its module | `withEvents`. Several: see below |
 | an event of another module after the command | never in its `withEvents`: a command of that module emits it, with a `@listener` |
+| a type right after a command, `rmo Customer.CustomerOutput` | what the command returns: an `output` with those fields, or the entity when it has its name |
+| a command without an event | nothing: no `withEvents`. Do not add one, nor ask for it |
 | a view and its fields | a query that returns them. An array (`Type[]`, or a name that starts with `list`) is a list |
 | a view without fields | propose the ids and data that the next command needs, and what the person decides on there, and ask |
 | an event that no command emits | a command that is not drawn: ask what makes it happen. Another event, the clock, or a person whose screen is missing |
