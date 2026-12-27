@@ -34,6 +34,9 @@ wrong and how to fix it, or 👤 for what only the person can confirm.
    last regeneration is committed (`git status` clean after it). After a model change on existing code: the
    curated diff (`.zenwave/handoff/<flow>/regen-reference-*.patch`, from `zenwave-regenerate` or by hand) is
    committed, and each compile stub and each listener left out has a task on the board.
+   **One version**: when the models come from a released package, `zenwave-scripts.zw` and the build file (`pom.xml`)
+   name the same version, and so does every address in the overlay that names a release tag of those models. ❌ for each
+   one that differs: print the line to change. An address at `main` is not a failure.
 7. **It builds**: the overlay's compile command passes.
 
 ### Test data
@@ -82,11 +85,17 @@ Print the checklist. If every ✅ item passed, give the commands for the person 
 # in the implementation repository: record the baseline in the board, commit, tag
 sed -i 's/^baseline:.*/baseline: baseline\/<flow>-<n>/' docs/tasks.md
 git commit -S -am "chore: baseline <flow>-<n>" && git tag -s baseline/<flow>-<n> -m "<flow>: approved models, test data and board"
-# in each models repository, the same tag on the commit the code was generated from
-git -C <models repo> tag -s baseline/<flow>-<n> -m "<flow>: approved models"
+git push origin baseline/<flow>-<n>
+# in each repository with models of the flow (ZDLs and contracts, and also the one that has only the flow, its use
+# cases or its event models), the same tag on the approved commit: for ZDLs, the one the code was generated from
+git -C <models repo> tag -s baseline/<flow>-<n> -m "<flow>: approved models" <commit>
+git -C <models repo> push origin baseline/<flow>-<n>
 ```
 
-`<n>` is one more than the highest existing `baseline/<flow>-*` tag. Then the AFK loop starts with
+Print one pair of commands per models repository, with its path and commit filled in. Until a tag is pushed, nobody else
+can read the approved version by its address. For a repository without a remote, leave the push out and say so.
+
+`<n>` is one more than the highest existing `baseline/<flow>-*` tag in any of these repositories. Then the AFK loop starts with
 `claude --agent orchestrator`.
 
 If any ❌ remains, say which ones block the gate, and stop there.

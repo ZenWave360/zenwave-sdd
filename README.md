@@ -215,7 +215,7 @@ to confirm what only you can: that the models were challenged, the projections r
 approved. It generates:
 
 - the gate checklist, filled in
-- the commands to commit and tag the baseline, `baseline/<flow>-<n>`
+- the commands to commit, tag and push the baseline, `baseline/<flow>-<n>`, in this repository and in each one with models
 
 The tag is the contract: the AFK loop works from it and never changes models, contracts or test data.
 

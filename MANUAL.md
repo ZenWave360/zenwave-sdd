@@ -78,7 +78,8 @@ Five conditions, as in the article [Two loops](https://ivangsa.com/articles/sdd-
 the models are valid (lint, no LLM involved), reviewed by you and by the agents, covered by test data for every
 branch, broken into an approved board, and committed and tagged. `zenwave-gate-check` checks what is mechanical and
 asks you for the rest. The tag `baseline/<flow>-<n>` goes on the implementation repository and on each repository
-that holds models, so "what was approved" is one name everywhere.
+that holds models, also the one with only the flow, its use cases or its event models, and is pushed, so "what was
+approved" is one name everywhere.
 
 ### The overlay grows with the flow
 
