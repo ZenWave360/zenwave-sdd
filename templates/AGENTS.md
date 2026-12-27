@@ -3,8 +3,13 @@
 This project is designed with ZenWave models and built with the zenwave-sdd skills, in two loops per business flow.
 Where the models and the test data are, the shape of the project and its commands: [docs/zenwave-sdd-overlay.md](docs/zenwave-sdd-overlay.md).
 
-- The models are the spec: the ZFL flows say when and why, the ZDL models say what. Use the terms of `GLOSSARY.md`.
-- ZFL, ZDL, API contracts and the approved test data change only when the person asks for that change in the
+- The models are the spec: the ZDL models say what exists, the event models what a person sees, asks for and sees next, and
+  the ZFL flows when and why, for the processes the system coordinates. Use the terms of `GLOSSARY.md`.
+- New work: ask at each step who takes the next one. A person: event model. The system: a `@listener` in the ZDL, or a ZFL if it
+  must wait, retry, join, undo or keep an order. The path of a person has no events (screen, command, what comes back,
+  screen); an event that the ZDL publishes in `withEvents` is a branch of its command.
+- The event models may come before the ZDLs, but every module has its ZDL before its code is generated.
+- Event models, ZFL, ZDL, API contracts and the approved test data change only when the person asks for that change in the
   session. In the AFK loop, never: write a question instead (`docs/questions/`, skill `zenwave-model-gap`).
 - What is left out on purpose is in `docs/scope.md`: "Out" is not built, "Not now" is neither built nor designed around.
 - What is in neither the models nor the scope is a gap. Write a question, with options and a recommendation; never

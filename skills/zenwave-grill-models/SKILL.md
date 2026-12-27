@@ -78,7 +78,9 @@ Read every model together and build the list of findings. For each flow path (fr
 - **Event models**, when the project has them: a use case a person walks through that has none; a screen with nothing
   to show; a command after which the person sees nothing; a view on no screen; an ending or a business error of the
   command that the person would meet and neither the diagram nor its text tells; a place where the event model and
-  `@ui(onSuccess)` send the person to different pages.
+  `@ui(onSuccess)` send the person to different pages; an event in the middle of the person's path, which should be a branch
+  of its command; an event at the start of a diagram that only feeds a query; an event of `withEvents` that the diagram of
+  its command leaves out.
 - **The right model** ([who takes the next step](references/event-models.md#who-takes-the-next-step)): a ZFL that only
   repeats what a `@listener` says, or automatic steps that must wait, retry, join, undo or keep an order and are in no
   ZFL.

@@ -16,7 +16,8 @@ The [README](README.md) is the step by step. This is the method behind it, and t
 
 - **The models are the spec.** ZDL says what (aggregates, lifecycles, commands, events, listeners, calls); the event
   models say what a person sees, asks for and sees next; ZFL says when and why, for the processes the system
-  coordinates (policies, outcomes, compensations, timers). A project may have no ZFL
+  coordinates (policies, outcomes, compensations, timers). A project may have no ZFL,
+  and may start with event models alone: every module has its ZDL before its code is generated
   ([which model says what](templates/event-models.md)). OpenAPI and AsyncAPI are the contracts. A medium
   service fits in a couple of hundred lines that a person can read and approve, which is what prose specs cannot give
   you at the speed an LLM writes them.

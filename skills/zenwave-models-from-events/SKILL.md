@@ -47,7 +47,7 @@ event, and write the modules into the event models once the person agrees.
 | an aggregate in that place, `Customer.changeEmail` or `Shop_Customer.changeEmail` | an `@aggregate` and a service for it. Which module has it is a question, unless `Shop_` or the text says it. Module or aggregate? If it is not clear, ask |
 | the service, `Module.Service.command` | that service. Without it, propose the services: one for each person who uses the module is a good start |
 | a command and its data | a method, and an `input` with those fields and types, `BookSlotInput` for `data BookSlot`. `id` is the parameter, not a field; any other, such as `templateId`, is a field |
-| an event with an arrow from the command, of its module | `withEvents`. Several: see below |
+| an event with an arrow from the command, of its module | `withEvents`: drawing it says that it is published. Several: see below |
 | an event of another module after the command | never in its `withEvents`: a command of that module emits it, with a `@listener` |
 | a type right after a command, `rmo Customer.CustomerOutput` | what the command returns: an `output` with those fields, or the entity when it has its name |
 | a command without an event | nothing: no `withEvents`. Do not add one, nor ask for it |

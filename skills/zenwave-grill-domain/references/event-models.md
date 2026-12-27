@@ -4,13 +4,16 @@ Three models, each with one job. Most projects need the first two; the third is 
 
 | Model | It says | Write it |
 |---|---|---|
-| **ZDL**, one per bounded context | what exists: aggregates, commands, events, rules, states | always |
+| **ZDL**, one per bounded context | what exists: aggregates, commands, events, rules, states | always, before its code is generated. It need not be the first |
 | **Event model**, one per person and task | what a person sees, asks for and sees next | for every use case a person walks through |
 | **ZFL**, one per process | what the system does on its own, in which order, and what it undoes | only when the question below says so |
 
+**Where to start.** With the event models or with the ZDLs. Event models alone are fine while the business is being discovered;
+`zenwave-models-from-events` derives the ZDLs from them, and asks for what they do not say.
+
 ## Who takes the next step?
 
-Ask it after each event:
+Ask it at each step:
 
 - **A person**: it goes in the event model.
 - **The system**: does the business need it to **wait, retry, join, undo or keep an order** between steps?
@@ -47,10 +50,14 @@ eventmodeling
 
 tf 01 ui Citizen.FreeSlots
 tf 02 cmd Bookings.bookSlot
-tf 03 evt Bookings.BookingConfirmed ->> 02
-tf 04 rmo Bookings.listMyBookings
+tf 03 rmo Bookings.listMyBookings
+tf 04 ui Citizen.MyBookings
+tf 05 evt Bookings.BookingConfirmed ->> 02
 ```
 ````
+
+**The path of the person has no events**: screen, command, what comes back, screen. This is not event sourcing. The event is a
+branch of its command, written after the path.
 
 - `ui Actor.Screen` a screen, `cmd` a command, `evt` an event, `rmo` what is shown (a query of the ZDL), `pcr` a step the
   system takes on its own. `tf` is a step and its number; `rf` is a step that starts again from something that had
@@ -60,8 +67,12 @@ tf 04 rmo Bookings.listMyBookings
   system is `External.Name`.
 - **The lane may be the aggregate** instead of the module: `Customer.changeEmail`. Modules for a process between modules,
   aggregates for the detail of one. When two modules have that aggregate, the module goes before it: `Shop_Customer.changeEmail`.
-- **An event is written only when someone cares about it.** This is not event sourcing: a command may go straight to what comes
-  back from it, the `rmo` right after it:
+- **An event is written when it is public**: the ZDL publishes it in the `withEvents` of the command, so that anyone may subscribe,
+  even if nobody does today. An event that the ZDL does not publish is not written. Before there is a ZDL, writing it means
+  deciding that it will be published. It goes after the path, with `->> <number of the command>`.
+- **A diagram starts with an event** only when that event gives the person work to do ("a guest has to be phoned"). A query needs no
+  event before it: it reads what there is.
+- **What comes back from a command** is the `rmo` right after it:
   - `rmo Customer.CustomerOutput`, a type: the response, what the command returns in the ZDL. The page shows it.
   - `rmo Customer.getCustomer`, a query: a redirect. The page goes there and loads.
 

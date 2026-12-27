@@ -156,7 +156,12 @@ When a context takes part in several flows, write it once with the union of what
 
 **Then the event models**, one Markdown file per person and task ([event-models.md](references/event-models.md)), with the
 names of the ZDLs just written. Writing them shows what the ZDL lacks: a screen with no query behind it, a command that
-asks for data nobody has shown. Those are questions for the person, not fields to invent.
+asks for data nobody has shown. Those are questions for the person, not fields to invent. The path of the person has no
+events: screen, command, what comes back (a type for a response, a query for a redirect), screen. Each event that the ZDL
+publishes in the `withEvents` of the command is a branch of it, after the path.
+
+When the person prefers to start by what people see, write the event models first, with the fields in the diagram where they
+help, and hand over to `zenwave-models-from-events` for the ZDLs.
 
 **Describe in business words.** A doc comment (`/** */`) on every flow, every step (`when`, `do`, `timer`) and every
 aggregate says what it is or why it happens, for someone who does not read code: the documents made for stakeholders
