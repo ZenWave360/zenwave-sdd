@@ -6,8 +6,9 @@ Where the models and the test data are, the shape of the project and its command
 - The models are the spec: the ZDL models say what exists, the event models what a person sees, asks for and sees next, and
   the ZFL flows when and why, for the processes the system coordinates. Use the terms of `GLOSSARY.md`.
 - New work: ask at each step who takes the next one. A person: event model. The system: a `@listener` in the ZDL, or a ZFL if it
-  must wait, retry, join, undo or keep an order. The path of a person has no events (screen, command, what comes back,
-  screen); an event that the ZDL publishes in `withEvents` is a branch of its command.
+  must wait, retry, join, undo or keep an order. An event model goes in the order of time:
+  screen, command, the events that the ZDL publishes in `withEvents`, what comes back, screen. The events are a branch of the
+  command, not a step of the person.
 - The event models may come before the ZDLs, but every module has its ZDL before its code is generated.
 - Event models, ZFL, ZDL, API contracts and the approved test data change only when the person asks for that change in the
   session. In the AFK loop, never: write a question instead (`docs/questions/`, skill `zenwave-model-gap`).

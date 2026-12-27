@@ -50,14 +50,14 @@ eventmodeling
 
 tf 01 ui Citizen.FreeSlots
 tf 02 cmd Bookings.bookSlot
-tf 03 rmo Bookings.listMyBookings
-tf 04 ui Citizen.MyBookings
-tf 05 evt Bookings.BookingConfirmed ->> 02
+tf 03 evt Bookings.BookingConfirmed ->> 02
+tf 04 rmo Bookings.listMyBookings ->> 02
+tf 05 ui Citizen.MyBookings
 ```
 ````
 
-**The path of the person has no events**: screen, command, what comes back, screen. This is not event sourcing. The event is a
-branch of its command, written after the path.
+**The order is that of time**: `ui`, `cmd`, `evt`, `rmo`, `ui`. This is not event sourcing: the event is a branch of its command, not
+a step of the person, and nothing comes out of it. So the `evt` and the `rmo` both have `->> <number of the command>`.
 
 - `ui Actor.Screen` a screen, `cmd` a command, `evt` an event, `rmo` what is shown (a query of the ZDL), `pcr` a step the
   system takes on its own. `tf` is a step and its number; `rf` is a step that starts again from something that had
@@ -69,16 +69,18 @@ branch of its command, written after the path.
   aggregates for the detail of one. When two modules have that aggregate, the module goes before it: `Shop_Customer.changeEmail`.
 - **An event is written when it is public**: the ZDL publishes it in the `withEvents` of the command, so that anyone may subscribe,
   even if nobody does today. An event that the ZDL does not publish is not written. Before there is a ZDL, writing it means
-  deciding that it will be published. It goes after the path, with `->> <number of the command>`.
+  deciding that it will be published. It goes right after its command.
+- **An event of what the system does later**, in a `@listener` or a ZFL behind the command, goes at the end, after the last `ui`,
+  also with `->>` to the command.
 - **A diagram starts with an event** only when that event gives the person work to do ("a guest has to be phoned"). A query needs no
   event before it: it reads what there is.
-- **What comes back from a command** is the `rmo` right after it:
+- **What comes back from a command** is the first `rmo` after it and its events:
   - `rmo Customer.CustomerOutput`, a type: the response, what the command returns in the ZDL. The page shows it.
   - `rmo Customer.getCustomer`, a query: a redirect. The page goes there and loads.
 
-  It needs no `->>`. Mermaid may draw that arrow from the screen; write `->> <number of the command>` if the drawing matters.
-- **Always write `->>`** from an event to the command that emits it, when there is more than one event. Without it
-  Mermaid draws the arrow from the nearest earlier step of another lane, which may be the wrong one. Two endings of one
+  Always with `->> <number of the command>`: without it, Mermaid draws the arrow from the event or from the screen.
+- **Always write `->>`** from an event to the command that emits it. Without it Mermaid draws the arrow from the nearest
+  earlier step of another lane, which may be the wrong one. Two endings of one
   command go in the same diagram, each event with its `->>` to the command.
 - **What the person needs has to be seen before**: the diagrams of a file are read in order, so show the query that
   gives the data before the command that asks for them.
