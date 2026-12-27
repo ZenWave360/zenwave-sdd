@@ -188,7 +188,7 @@ the test data.
 
 ```text
 /zenwave-tasks-from-code-and-models place-order-flow
-    zfl: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl
+    zfl: ../arcadia-editions-modulith-api/business-flows/place-order-flow.zfl
     zdl: ../arcadia-editions-modulith-api/*-domain-model.zdl
     apis: ../arcadia-editions-modulith-api/*-openapi.yml
     code: src/main/kotlin

@@ -14,7 +14,7 @@ it.
 ```markdown
 # PlaceOrderFlow: tasks
 
-flow: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl
+flow: ../arcadia-editions-modulith-api/business-flows/place-order-flow.zfl
 baseline: baseline/place-order-flow-1
 branch: afk/place-order-flow
 

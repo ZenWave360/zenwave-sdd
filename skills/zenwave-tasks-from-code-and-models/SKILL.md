@@ -40,7 +40,7 @@ An invocation can carry them, in any form the person likes:
 
 ```text
 /zenwave-tasks-from-code-and-models place-order-flow
-    zfl: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl
+    zfl: ../arcadia-editions-modulith-api/business-flows/place-order-flow.zfl
     zdl: ../arcadia-editions-modulith-api/*-domain-model.zdl
     apis: ../arcadia-editions-modulith-api/*-openapi.yml
     code: src/main/kotlin
