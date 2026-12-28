@@ -5,21 +5,24 @@ states, two documents that contradict each other. Agents never decide it on thei
 options and a recommendation, and a person decides. What `docs/scope.md` lists as "Out" or "Not now" is already
 decided: it is not a question.
 
-A model gap is the most common one: behavior the flow needs that the approved models (ZFL, ZDL, API contracts) or the approved test data
+A model gap is the most common one: behavior a use case needs that the approved models (ZFL, ZDL, API contracts) or the approved test data
 cannot express: a missing field, event, command, state, listener, call or correlation, or two model lines that
 contradict each other. Agents never fix it by editing a model, a contract or the test data, and never work around
 it in code.
 
 Any skill or agent that finds one writes it the same way: during the HITL loop (model review, building the board)
 or during the AFK loop (an implementer that cannot finish its task). Ids are unique in the repository and never
-reused.
+reused, not even the ones of deleted questions: `git log --all --format= --name-only -- docs/questions` lists them too.
+
+**The folder has only open questions.** A closed one becomes spec (models, a use case, the contract, the glossary, `docs/scope.md`) or an
+ADR, when the reasons matter later, and its file is deleted. If nothing of it is worth keeping, it is only deleted.
 
 ```markdown
 # Q-01 confirmStockReservation cannot confirm an order with several lines
 
 status: open
 found by: T-08, implementer (claude sonnet), 2026-11-06
-flow: place-order-flow
+iteration: 01-place-an-order
 blocks: T-08, T-09
 
 ## Problem
@@ -41,15 +44,13 @@ the current command signature.
 
 Recommendation: A, it keeps the reservation per line that releaseStock already relies on.
 
-## Decision
-<!-- written by the person: the option, the date, and what changed (commits, new baseline) -->
 ```
 
 | Field | Meaning |
 |---|---|
-| `status:` | `open` until a person decides; then `accepted A`, `accepted B`, `rejected` (with why), or `superseded by Q-<nn>` |
+| `status:` | always `open`: when a person decides, the answer goes to the spec and the file is deleted |
 | `found by:` | the task id (or the skill) that found it, the agent and model, the date |
-| `flow:` | the flow it belongs to; `all` when it touches every flow |
+| `iteration:` | the iteration it belongs to; `all` when it touches every one |
 | `blocks:` | the task ids (or the step, before there is a board) that cannot go on until it is decided; the orchestrator marks the tasks `[!]` with `blocked: Q-<nn>` |
 | Problem | what is undecided; in a model gap, the model lines that cannot express the behavior, each one a link to its line (see below) |
 | Evidence | the test, fixture or input that shows it |
@@ -62,5 +63,5 @@ overlay; a model in another repository is linked by its path in the working copy
 numbers move when a model changes: whoever edits a model or regenerates checks the open questions' links.
 
 Resolving a question is HITL work. The person decides, and the answer goes where it belongs: the models, a use case, an
-ADR, the glossary or `docs/scope.md`. When it changes the models of an approved baseline, the code is regenerated, the test data
-and the board are updated, and a new baseline is tagged. Then the blocked tasks are released.
+ADR, the glossary or `docs/scope.md`. Then the question is deleted, in the same commit, with every link to it. When it changes the models of an approved baseline, the code is regenerated, the contract
+and its checks (if the behavior they prove changed), the test data and the board are updated, and a new baseline is tagged. Then the blocked tasks are released.

@@ -1,7 +1,7 @@
 ---
 name: zenwave-grill-models
 disable-model-invocation: true
-description: Challenge the ZFL flows, event models and ZDL models of a project before they are approved - lint and identity checks, then a hunt for contradictions, missing correlations and lineage, events nobody handles, branches with no end, uncompensated side effects, timers with no stop, use cases the models do not fulfil, glossary drift and ADR conflicts - and grill the person on each, round by round, until every open decision is taken. Use in the HITL loop after drafting or changing models, before generating test data and the board, and to resolve an open question (docs/questions/Q-xx.md).
+description: Challenge the ZFL flows, event models and ZDL models of a project before they are approved - lint and identity checks, then a hunt for contradictions, missing correlations and lineage, events nobody handles, branches with no end, uncompensated side effects, timers with no stop, use cases the models do not fulfil, glossary drift and ADR conflicts - and grill the person on each, round by round, until every open decision is taken. Use in the HITL loop after drafting or changing models, before the verification contract, the test data and the board, and to resolve an open question (docs/questions/Q-xx.md).
 ---
 
 # Grill the models
@@ -18,8 +18,8 @@ change in this session; otherwise it lists the change for them. Never in the AFK
 
 From the project overlay (`docs/zenwave-sdd-overlay.md`) or the repository: the ZFL flows, the event models
 ([event-models.md](references/event-models.md)), the ZDL of each bounded context, the API contracts, the use cases (`use-cases/`), `GLOSSARY.md`, `docs/adr/`, `docs/domain.md`,
-`docs/scope.md` (what is left out on purpose is not a finding), and the open questions in `docs/questions/`. Which
-flows: the ones the person names, or all.
+`docs/scope.md` (what is left out on purpose is not a finding), and the open questions in `docs/questions/`. What to
+challenge: the iteration (`docs/iterations/<id>/`) or the models the person names, or all.
 
 For what a ZFL or ZDL construct means, and how a change should be written, read
 [the ZenWave languages](references/zenwave-languages/README.md): the guides, the Arcadia Editions examples in the
@@ -117,12 +117,14 @@ end. Only the person changes that file.
 ## 5. Resolving a question
 
 For an open `docs/questions/Q-<nn>.md` (from the board or the AFK loop): read it, check its evidence against the
-models, grill the person on its options and anything they touch, and when they decide, write the decision in the
-question (`status: accepted A`, the date, what changed). Then tell them what follows: regenerate, update the test
-data and the board, tag a new baseline.
+models, grill the person on its options and anything they touch, and when they decide, write the answer where it
+belongs (the models, a use case, the glossary, `docs/scope.md`, or an ADR when the reasons matter later) and delete the question,
+with the links to it. Then tell them what follows: regenerate, update the contract
+and its checks if the behavior they prove changed, the test data and the board, tag a new baseline.
 
 ## Done
 
 The frontier is empty, lint is clean, and every finding is decided or written as a question. Summarise: model changes
 (with their commits if the person committed), use cases, ADRs, glossary and scope entries written, questions left
-open, items proposed for the backlog, scenarios for the test data. Next step: the test data, then the board.
+open, items proposed for the backlog, scenarios for the test data. Next step: `zenwave-verification-contract`; then the code is generated, and then come the test
+data, the executable contract and the board.

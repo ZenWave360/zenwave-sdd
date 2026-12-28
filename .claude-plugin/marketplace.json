@@ -5,7 +5,7 @@
     {
       "name": "zenwave-sdd",
       "source": "./",
-      "description": "Model-driven development with ZenWave in two loops per business flow: a human-in-the-loop for the models, test data and board, and an away-from-keyboard loop of agents that implement and review it."
+      "description": "Model-driven development with ZenWave in two loops per iteration: a human-in-the-loop for the models, verification contract, test data and board, and an away-from-keyboard loop of agents that implement and review it."
     }
   ]
 }

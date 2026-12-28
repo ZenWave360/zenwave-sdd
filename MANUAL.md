@@ -3,13 +3,15 @@
 The [README](README.md) is the step by step. This is the method behind it, and the reference for each piece.
 
 ```
- discovery ─► grill the domain ─► ZFL ─► ZDL ─► grill the models ─► generate ─► test data ─► board ─► gate (tag)
-   brief,        glossary, ADRs     ▲                │                 (ZenWave SDK, optional)              │
-   Event Storming                   └── you decide ◄─┘                                                       ▼
-                                          ▲                         orchestrator: implement ─► commit ─► review slice
-                                          └──── questions (model gaps) ◄───────┘             (afk/<flow> branch)
-                                                                                                   │
-                                                                     done ─► you merge it, signed ◄┘
+ discovery ─► grill the domain ─► models ─► grill the models ─► verification ─► generate ─► test ─► checks ─► board ─► gate
+   brief,        glossary, ADRs,    ▲ (event      │               contract     (ZenWave SDK, data    (EVC)            (tag)
+   Event Storming   iteration       │ models, ZDL,│                              optional)                              │
+                                    │ ZFL)        │                                                                     │
+                                    └─ you decide◄┘                                                                     ▼
+                                         ▲                       orchestrator: implement ─► commit ─► review slice
+                                         └──── questions (model gaps) ◄───────┘             (afk/ branch)
+                                                                                                  │
+                                                                    done ─► you merge it, signed ◄┘
 ```
 
 ## 1. Principles
@@ -21,14 +23,17 @@ The [README](README.md) is the step by step. This is the method behind it, and t
   ([which model says what](templates/event-models.md)). OpenAPI and AsyncAPI are the contracts. A medium
   service fits in a couple of hundred lines that a person can read and approve, which is what prose specs cannot give
   you at the speed an LLM writes them.
+- **What to demonstrate is decided first.** The verification contract says what must be proven before release, and a person
+  approves it. The checks that prove it are written from the spec before there is an implementation, by an agent that does
+  not see one, and the agents that implement cannot change them.
 - **People decide, agents look things up.** In the HITL loop the agents find the questions and you answer them. Facts
   (what the code does, what a file says) are the agent's job; decisions (business rules, names, boundaries) are yours.
-- **The approved baseline is read-only for the AFK loop.** Models, contracts and test data are tagged at the gate.
+- **The approved baseline is read-only for the AFK loop.** Models, API contracts, the verification contract, its checks and the test data are tagged at the gate.
   An agent that finds them wrong writes a question and stops that task; it never edits them or codes around them.
 - **Models own structure.** A missing field, event, command or state is fixed in the model and regenerated, never
   hand-added to generated code. Regeneration is a HITL step: the person runs it on their own or assisted by
   `zenwave-regenerate`, never the AFK loop.
-- **Vertical slices.** Work is sliced along the paths of a flow, the happy path first (the tracer bullet), so every
+- **Vertical slices.** Work is sliced by the outcomes of the use cases, the good one of the first use case first (the tracer bullet), so every
   slice is testable end to end. Agents left alone slice horizontally (all entities, then all services); the board
   review is where you catch it.
 - **Test first, from approved data.** The implementer starts from a fixture you approved and the outcome the ZFL
@@ -52,13 +57,34 @@ The [README](README.md) is the step by step. This is the method behind it, and t
 | A new flow (existing project) | `zenwave-grill-domain`, then `zenwave-extend-models` | the new event model and `*.zfl`, glossary entries and ADRs; then the change list and additive changes to the existing `*.zdl` | you, answering the grilling, then on the change list before it edits |
 | Challenge | `zenwave-grill-models` | model changes, ADRs, glossary entries | you |
 | Projections | ZenWave IDE plugin | diagrams, state machines, contracts | you, by looking |
+| Verification contract | `zenwave-verification-contract` | `docs/iterations/<id>/verification-contract.md` | you approve it |
 | Generate | ZenWave SDK (`zenwave-scripts.zw`); after a model change on existing code, on your own or with `zenwave-regenerate` | structure, APIs, test skeletons; on existing code, a curated diff plus compile stubs | deterministic; you review and commit the diff |
 | Test data | `zenwave-test-data`, `zenwave-test-scenarios` | `data.sql`, JSON aggregates, scenario matrix | you approve the matrices |
+| Executable verification contract | `zenwave-executable-contract` | the checks in `evc/`, failing, and `docs/iterations/<id>/evc.md` | you approve the expected results and the mutation hypotheses |
 | Board | `zenwave-tasks-from-code-and-models` (code exists) / `zenwave-tasks-from-models` (none yet) | `docs/tasks.md` | you approve the slices |
 | Gate | `zenwave-gate-check` | the checklist, then your tag | you |
 
 It is not linear. Generating code shows a missing field; the test data shows a precondition no state can express;
 the board shows a branch with no end. Each sends you back to the models, and the cheapest moment to find it is now.
+
+### The iteration
+
+The unit of both loops is the iteration, `docs/iterations/<id>/`: a group of use cases, with one contract, one board and one
+baseline ([format](templates/iteration-format.md)). It used to be the flow, but a ZFL is optional: most use cases are a
+person's path, told by an event model and a few commands. A use case always exists, always has outcomes, and whoever asked for it
+can tell whether it is met.
+
+### The two verification contracts
+
+The **verification contract** says in natural language what must be demonstrated, with what technique and what evidence. The
+**executable verification contract** is its projection in code: examples, properties, generated sequences and forbidden
+scenarios. The names come from Sion and April, [Who Verifies the Builder?](https://arxiv.org/abs/2610.28667) (2026).
+
+The first is written once the models are challenged. The second needs the structure to compile against and the test data to
+start from, so it comes after both; and before the board, because each slice says which guarantees it proves. It stays in the
+HITL loop because writing checks is where the ambiguities of the spec appear, and there you can close them.
+
+The outcomes that no guarantee covers are proved by the tests of their slice, which the implementer writes first.
 
 ### Grilling
 
@@ -74,14 +100,15 @@ correlation and lineage, rules, concurrency, personal data.
 
 ### The gate
 
-Five conditions, as in the article [Two loops](https://ivangsa.com/articles/sdd-two-loops-model-driven-human-in-the-loop/):
-the models are valid (lint, no LLM involved), reviewed by you and by the agents, covered by test data for every
-branch, broken into an approved board, and committed and tagged. `zenwave-gate-check` checks what is mechanical and
-asks you for the rest. The tag `baseline/<flow>-<n>` goes on the implementation repository and on each repository
+The conditions start from the article [Two loops](https://ivangsa.com/articles/sdd-two-loops-model-driven-human-in-the-loop/):
+the models are valid (lint, no LLM involved), reviewed by you and by the agents, covered by an approved verification
+contract with a failing check for every guarantee and by test data for every branch, broken into an approved board, and
+committed and tagged. `zenwave-gate-check` checks what is mechanical and
+asks you for the rest. The tag `baseline/<iteration>-<n>` goes on the implementation repository and on each repository
 that holds models, also the one with only the flow, its use cases or its event models, and is pushed, so "what was
 approved" is one name everywhere.
 
-### The overlay grows with the flow
+### The overlay grows with the iteration
 
 `docs/zenwave-sdd-overlay.md` is written once, at install, and some of what the AFK loop needs does not exist yet:
 where the test data and its scenario matrix are, the fixed test "now" the tests read through a `Clock`, and how long the
@@ -91,7 +118,7 @@ workers run only their focused tests). The template marks those facts `<after ge
 `zenwave-gate-check` checks the three facts and the known failing tests, and prints the line to add when one is missing.
 The overlay holds pointers and commands, one line per fact; the content itself stays where it was written, so it can
 never contradict it. With the overlay complete, starting the orchestrator takes no briefing: "run the AFK loop for
-`<flow>`".
+`<iteration>`".
 
 ## 3. The AFK loop
 
@@ -257,7 +284,7 @@ grilling; the second takes a decided ZFL flow and brings the existing ZDL up to 
   Arcadia Editions examples (one flow; orders and payments in both shapes). Then it syncs them into the skills. The
   language material is edited in the site repository, never here. Review `git diff` before committing.
 - `bin/lint-zdl.sh` and `bin/check-board.sh` are installed into projects as `.zenwave/bin/`. The board checker
-  validates the format and the graph of a board; try it on any `docs/tasks.md`.
+  validates the format and the graph of a board, and that it covers every outcome and guarantee of its iteration; try it on any `docs/tasks.md`.
 - The bash engine of earlier versions is at the tag `archive/zw-afk-engine`.
 
 ## Credits

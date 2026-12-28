@@ -28,7 +28,7 @@ An explicit invocation of `$zenwave-regenerate` authorizes:
   of generated-once files, compile stubs, and the tolerance lists of architecture tests when the change adds a
   module dependency the models require (step 5);
 - compiling and running the full suite;
-- writing `.zenwave/handoff/<flow>/regen-reference-<models version>.patch`.
+- writing `.zenwave/handoff/<iteration>/regen-reference-<models version>.patch`.
 
 It does not commit. Ask before anything else: changing a model, a contract or the approved test data; pushing; or
 installing the models package (`mvn install` of the models jar is the person's step).
@@ -104,7 +104,7 @@ generator adds for new commands are not merged: they call stubs, and the board's
 
 ## 6. Leave it for the person
 
-- Save `git diff` of the project (new files included) as `.zenwave/handoff/<flow>/regen-reference-<version>.patch`.
+- Save `git diff` of the project (new files included) as `.zenwave/handoff/<iteration>/regen-reference-<version>.patch`.
 - Remove the scratch worktree.
 - Report:
   - the sorted file list (new, generated-always taken, generated-once merged, protected or left out);
@@ -114,5 +114,5 @@ generator adds for new commands are not merged: they call stubs, and the board's
   - the suite results and how long they took.
 
 The person reviews the diff and commits it, signed. The commit is part of the next baseline. Then come the test data
-(`zenwave-test-data`, `zenwave-test-scenarios`) and the board (`zenwave-tasks-from-code-and-models`). The board gets
+(`zenwave-test-data`, `zenwave-test-scenarios`), the checks (`zenwave-executable-contract`) and the board (`zenwave-tasks-from-code-and-models`). The board gets
 one task per stub and per listener left out.

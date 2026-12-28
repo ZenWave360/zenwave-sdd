@@ -6,7 +6,7 @@ this file is incomplete.
 
 The placeholders marked `<after generation: ...>` and `<after test data: ...>` are the exception. They name facts that
 do not exist at install time. The skill that produces the fact fills them in (`zenwave-test-data` and
-`zenwave-test-scenarios` the test data row; `zenwave-gate-check` reports the duration of the full suite as missing and
+`zenwave-test-scenarios` the test data row, `zenwave-executable-contract` the one of its checks; `zenwave-gate-check` reports the duration of the full suite as missing and
 suggests the line). Skills do not stop for them. Each one is a pointer or a number on one line, never a copy of what
 it points at.
 
@@ -18,16 +18,19 @@ repositories must be cloned next to this one.
 | What | Path |
 |---|---|
 | Use cases | `<path>/use-cases/*.md` |
+| Iterations: goal, use cases, verification contract | `docs/iterations/<id>/` |
+| Event models | `<path>/eventmodeling/*.md` |
 | Business flows (ZFL) | `<path>/*.zfl` |
 | Domain models (ZDL), one per bounded context | `<path>/*.zdl` |
 | API contracts | `<path>/*openapi*.yml`, `<path>/*asyncapi*.yml` |
 | Glossary and ADRs | `GLOSSARY.md`, `docs/adr/` (or where the models' repository keeps them) |
 | Domain summary | `docs/domain.md` |
-| Board of the flow in progress | `docs/tasks.md` (archived boards in `docs/tasks/`) |
+| Board of the iteration in progress | `docs/tasks.md` (archived boards in `docs/tasks/`) |
 | Questions nobody has decided yet | `docs/questions/` |
 | Scope: what is left out on purpose | `docs/scope.md` |
 | Backlog: work no model asks for | `docs/backlog.md` |
 | Test data and scenario matrix | `<after test data: src/test/resources/data.sql, and what its header holds: the chains, the fixed test "now" and how tests read it (a Clock)>` |
+| Executable verification contract | `<after generation: src/test/java/<package>/evc/, src/test/evc/ for the browser, and the commands that run them>` |
 | Generation script | `zenwave-scripts.zw` (projects generated with ZenWave SDK) |
 | Protected files | `<generated files the project changed or removed on purpose; a regeneration never takes them (zenwave-regenerate)>` |
 

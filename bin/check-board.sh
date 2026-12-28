@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Checks the format and the graph of a task board (docs/tasks.md): the header, slices, task lines and fields, unique
-# ids, blockers that exist, no task blocked by a task of a later slice, and no cycles.
+# ids, blockers that exist, no task blocked by a task of a later slice, and no cycles. Then the coverage of the iteration
+# it names: every outcome of its use cases is in a slice, and every guarantee of its contract is proved by exactly one.
 #
 #   check-board.sh [docs/tasks.md]
 #
@@ -12,8 +13,8 @@ BOARD=${1:-docs/tasks.md}
 errors=$(awk '
   { sub(/\r$/, "") }
   function err(m) { print "line " NR ": " m; bad = 1 }
-  NR == 1 && !/^# .+: tasks$/ { err("the first line must be \"# <Flow>: tasks\"") }
-  /^flow:/ { flow = 1 } /^branch:/ { branch = 1 }
+  NR == 1 && !/^# .+: tasks$/ { err("the first line must be \"# <iteration>: tasks\"") }
+  /^iteration:/ { iteration = 1 } /^branch:/ { branch = 1 }
   /^## / { if ($0 !~ /^## S[0-9]+ .+/) err("a slice heading is \"## S<n> <name>\""); else { ns++; slice[$2] = ns; cur = $2; hasreview[cur] = 0 } next }
   /^review:/ { if (cur == "") err("review: outside a slice"); else if ($0 !~ /^review: \[[ \/x!]\]/) err("review: [ ] | [/] | [x] | [!]"); hasreview[cur] = 1; next }
   /^- \[/ {
@@ -31,10 +32,10 @@ errors=$(awk '
     if (key == "blocked by") { v = line; sub(/^blocked by: */, "", v); deps[task] = v }
     next
   }
-  /^[^ <]/ && !/^(path|flow|baseline|branch):/ && !/^#/ && !/^-->/ { task = "" }
+  /^[^ <]/ && !/^(path|outcomes|proves|iteration|baseline|branch):/ && !/^#/ && !/^-->/ { task = "" }
   /^$/ { task = "" }
   END {
-    if (!flow) err("no flow: line"); if (!branch) err("no branch: line")
+    if (!iteration) err("no iteration: line"); if (!branch) err("no branch: line")
     if (ns == 0) err("no slices")
     for (s in hasreview) if (!hasreview[s]) print "slice " s ": no review: line"
     for (i = 1; i <= nt; i++) {
@@ -59,5 +60,40 @@ errors=$(awk '
   }' "$BOARD")
 rc=$?
 [[ -n "$errors" ]] && echo "$errors"
+
+# Coverage. The iteration file is relative to the root of the repository, where this runs.
+iteration=$(sed -n 's/\r$//; s/^iteration: *//p' "$BOARD" | head -1)
+gap() { echo "$*"; rc=1; }
+has() { [[ $'\n'"$1"$'\n' == *$'\n'"$2"$'\n'* ]]; }   # a line in a list, without a process: they are slow on Windows
+list() { sed -n "s/\r\$//; s/^$1: *//p" "$BOARD" | tr ',' '\n' | sed 's/^ *//; s/ *$//' | grep -v '^$'; }
+if [[ -n "$iteration" && ! -f "$iteration" ]]; then gap "iteration: $iteration does not exist"
+elif [[ -n "$iteration" ]]; then
+  dir=$(dirname "$iteration"); wanted=""
+  # One "- [title](path) outcomes 1, 2" per use case; without "outcomes", all of them.
+  while IFS=$'\t' read -r file only; do
+    [[ -f "$dir/$file" ]] || { gap "$iteration: $file does not exist"; continue; }
+    name=${file##*/}; name=${name%.md}
+    count=$(awk '/^- \*\*Outcomes:/ { o = 1; next } /^- \*\*/ || /^#/ { o = 0 } o && /^  - / { n++ } END { print n + 0 }' "$dir/$file")
+    (( count > 0 )) || gap "$file: no outcomes"
+    [[ -n "$only" ]] || for (( n = 1; n <= count; n++ )); do only+=" $n"; done
+    for n in ${only//,/ }; do
+      if (( n >= 1 && n <= count )); then wanted+="$name.$n"$'\n'; else gap "$iteration: $name has no outcome $n"; fi
+    done
+  done < <(sed -n 's/\r$//; /^## Use cases/,/^## [^U]/s/^- \[[^]]*\](\([^)#]*\)[^)]*) *\(outcomes *\([0-9, ]*\)\)\{0,1\}.*$/\1\t\3/p' "$iteration")
+  [[ -n "$wanted" ]] || gap "$iteration: no use cases"
+  have=$(list outcomes | sort -u)
+  while read -r o; do [[ -z "$o" ]] || has "$have" "$o" || gap "outcome $o: in no slice"; done <<< "$wanted"
+  while read -r o; do [[ -z "$o" ]] || has "$wanted" "$o" || gap "outcomes: $o is not in the iteration"; done <<< "$have"
+  if [[ -f "$dir/verification-contract.md" ]]; then
+    guarantees=$(sed -n 's/^## \(G[0-9][0-9]*\) .*/\1/p' "$dir/verification-contract.md")
+    proved=$(list proves)
+    for g in $guarantees; do
+      n=$(grep -cxF -- "$g" <<< "$proved")
+      (( n == 1 )) || gap "guarantee $g: proved by $n slices, it must be one"
+    done
+    for g in $(sort -u <<< "$proved"); do has "$guarantees" "$g" || gap "proves: $g is not in the contract"; done
+  else echo "$dir/verification-contract.md: no verification contract (warning)"
+  fi
+fi
 (( rc == 0 )) && echo "board OK: $(grep -c '^- \[' "$BOARD") tasks in $(grep -c '^## S' "$BOARD") slices"
 exit $rc

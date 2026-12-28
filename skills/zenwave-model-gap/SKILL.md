@@ -35,7 +35,7 @@ When unsure, it is a gap: a short question costs the person a minute; a wrong gu
 ## Write the question
 
 Follow [question-format.md](references/question-format.md). Take the next free id in `docs/questions/` (the highest
-`Q-<nn>` plus one; when several agents run at once, the orchestrator may renumber).
+`Q-<nn>` plus one, deleted ones included; when several agents run at once, the orchestrator may renumber).
 
 - **Problem**: the lines that cannot express the behavior, quoted briefly, each one a link to its line:
   `[file:line](<path relative to the question>#L<line>)`.

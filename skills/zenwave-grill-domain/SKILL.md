@@ -16,6 +16,7 @@ the first draft of every model:
 - `docs/domain.md`: a one-page summary: structure, rules, lifecycles, and the list of flows.
 - `docs/scope.md`: what the product does not do, on purpose.
 - `docs/questions/`: what the person could not decide yet.
+- `docs/iterations/<id>/iteration.md`: which use cases are built now ([iteration-format.md](references/iteration-format.md)).
 - **The models**, drafted after the person confirms the understanding: one ZDL per bounded context, in the shape the
   project uses; one event model per person and task; and one ZFL for each process that the system coordinates.
 
@@ -186,9 +187,13 @@ and every `end` outcome of a flow is covered by an outcome of its use case.
 Tell the person: the files written, the open questions (`docs/questions/`, and every `TODO(question)`), the assumptions
 you had to make, and the work no model asks for that you would put in `docs/backlog.md`: only the person changes that
 file.
+Ask which use cases go in this iteration, with your recommendation, and write its `iteration.md`: all of them is a fine
+answer.
+
 For a new flow in an existing project, the next step is `zenwave-extend-models` on the new event model and ZFL. Otherwise, the next
-step is `zenwave-grill-models`, which challenges the models and asks the person about each finding, then
-generating the code (ZenWave SDK projects) and the test data.
+step is `zenwave-grill-models`, which challenges the models and asks the person about each finding. After it come the
+verification contract (`zenwave-verification-contract`), generating the code (ZenWave SDK projects), the test data, the
+executable contract and the board.
 
 The brief or PRD this started from is not kept as a spec: once the models are approved, the models are the spec.
 An outdated requirement read as current misleads the next agent, so it is deleted then, but first check that nothing

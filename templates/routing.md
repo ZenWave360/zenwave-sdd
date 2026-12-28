@@ -54,6 +54,8 @@ Checked on every task before it is committed. Edit the list to the project's lay
 
 ```text
 *.zfl *.zdl *openapi*.yml *asyncapi*.yml
+*use-cases/*.md *eventmodeling/*.md docs/iterations/*
+src/test/evc/* src/test/*/evc/*
 src/test/resources/data.sql
 src/test/resources/data/*
 ```

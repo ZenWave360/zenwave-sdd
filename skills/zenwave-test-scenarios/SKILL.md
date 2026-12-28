@@ -1,7 +1,7 @@
 ---
 name: zenwave-test-scenarios
 disable-model-invocation: true
-description: Generate the scenario test data of a ZenWave-generated Spring Boot + JPA backend - src/test/resources/data.sql and data/jpa/<Entity>/<n>.json with a fixture for every state a command starts from, every alternative and failure branch of the ZFL flows, every flow outcome and every status a client reads - as consistent cross-context chains, with a coverage matrix and the assumptions written down. Builds on zenwave-test-data (same DDL export, file formats and validation). Use in the HITL loop of a flow, after the models are challenged and before the task board, or when the fixtures hold only one example per entity.
+description: Generate the scenario test data of a ZenWave-generated Spring Boot + JPA backend - src/test/resources/data.sql and data/jpa/<Entity>/<n>.json with a fixture for every state a command starts from, every branch of the commands and the ZFL flows, every outcome of the use cases and every status a client reads - as consistent cross-context chains, with a coverage matrix and the assumptions written down. Builds on zenwave-test-data (same DDL export, file formats and validation). Use in the HITL loop of an iteration, after the verification contract is approved and before its executable contract and the task board, or when the fixtures hold only one example per entity.
 ---
 
 # ZenWave Test Scenarios
@@ -9,13 +9,14 @@ description: Generate the scenario test data of a ZenWave-generated Spring Boot 
 [zenwave-test-data](../zenwave-test-data/SKILL.md) writes the basic data set: one
 consistent example per entity. This skill writes the **scenario** data set: one
 fixture for each case a test needs. That covers the states commands start from,
-the branches the flow can take, the ways it can fail, and the outcomes clients
+the branches a use case can take, the ways it can fail, and the outcomes clients
 observe.
 
-It costs more than the basic skill: it reads every flow and model, writes several
-times more rows, and has to keep them consistent. Use it in the HITL loop of a flow,
-once the models are challenged (`zenwave-grill-models`) and before the task board:
-the board's tasks point at its chains, and the AFK loop writes its tests from them.
+It costs more than the basic skill: it reads every model, writes several times more
+rows, and has to keep them consistent. Use it in the HITL loop of an iteration, once
+its verification contract is approved (`zenwave-verification-contract`) and before the
+executable contract and the board: the checks and the board's tasks point at its
+chains, and the AFK loop writes its tests from them.
 
 It changes **test resources only**. It never adds states, fields or columns, and
 never edits `*.zfl` or `*.zdl`. If a case can't be expressed with the current model,
@@ -43,6 +44,8 @@ ZFL for states and chains), plus:
 
 | Input | Used for |
 |---|---|
+| **The iteration** (`docs/iterations/<id>/`) | which use cases and outcomes are in, and what the guarantees of `verification-contract.md` start from |
+| **Event models** | what a person has on each screen before asking for something |
 | **Open questions** (`docs/questions/`) | states or cases the model can't express yet: no row, and the fixtures must not answer them silently |
 | **Current `data.sql` and fixtures** | chains, ids and business keys to keep |
 | **Test sources** (`src/test/**`) | business ids existing tests already reference |
@@ -58,7 +61,7 @@ and apply the same checks as
 
 List every **need**: a data condition some test requires. Write it as a table:
 
-`need | aggregate | state or data condition | source (ZDL/ZFL line) | used by`
+`need | aggregate | state or data condition | source (outcome, guarantee, or model line) | used by`
 
 Collect needs from every source below. Each one is required, not a suggestion.
 
@@ -72,8 +75,10 @@ Collect needs from every source below. Each one is required, not a suggestion.
    available than requested, a payment whose `attemptCount` is at the retry limit, a
    record past its deadline. If an external system decides the branch (a provider
    declines a card), no row can force it: mark it **stub-driven** and add no row.
-3. **Flow outcomes.** One finished chain per ZFL `end` outcome, and one per distinct
-   cause that leads into a shared compensation. For example, an order cancelled
+3. **Outcomes.** For every outcome of every use case of the iteration, the data it starts
+   from: `cancel-a-booking.2` needs a booking past its deadline. And for every guarantee of
+   the contract, the initial state its evidence names, unless the check builds it.
+   With a ZFL, one finished chain per `end` outcome, and one per distinct cause that leads into a shared compensation. For example, an order cancelled
    because the payment was declined, retries ran out, the authorization was voided,
    or the reservation expired: four chains. Flow tests and API reads need a finished
    example of each.
@@ -98,7 +103,7 @@ any rows until it passes.
 ## 3. Assign the needs to chains
 
 - Group the needs into **chains** keyed by business ids (`ORD-001`, `SKU-001`,
-  `CUST-001`…), following the ZFL. Each chain stops at one point of the flow, and
+  `CUST-001`…), following the events between contexts (`@listener`, or the ZFL). Each chain stops at one point, and
   every aggregate in it is in a state reachable at that point.
 - Prefer one chain per need. Let one chain serve several needs only when their
   states agree.
@@ -150,7 +155,7 @@ tests pass, service tests load the fixtures, and SQL and JSON agree. Then:
 - Walk the coverage matrix: every need points to an existing row id, or has a reason.
 - Recompute every derived value (counters, totals) from the rows.
 - Check every chain against the lifecycles: no aggregate is in a state unreachable at
-  the chain's point of the flow, unless a need asks for that on purpose and the
+  the chain's point, unless a need asks for that on purpose and the
   matrix says so.
 
 Then record it in the overlay (step 6). Report back with three short lists: needs covered (count per source), needs without a

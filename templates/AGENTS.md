@@ -1,6 +1,7 @@
 ## ZenWave SDD
 
-This project is designed with ZenWave models and built with the zenwave-sdd skills, in two loops per business flow.
+This project is designed with ZenWave models and built with the zenwave-sdd skills, in two loops per iteration: a
+group of use cases, in `docs/iterations/<id>/`.
 Where the models and the test data are, the shape of the project and its commands: [docs/zenwave-sdd-overlay.md](docs/zenwave-sdd-overlay.md).
 
 - The models are the spec: the ZDL models say what exists, the event models what a person sees, asks for and sees next, and
@@ -10,7 +11,8 @@ Where the models and the test data are, the shape of the project and its command
   screen, command, the events that the ZDL publishes in `withEvents`, what comes back, screen. The events are a branch of the
   command, not a step of the person.
 - The event models may come before the ZDLs, but every module has its ZDL before its code is generated.
-- Event models, ZFL, ZDL, API contracts and the approved test data change only when the person asks for that change in the
+- Use cases, event models, ZFL, ZDL, API contracts, the verification contract (`verification-contract.md` of the iteration), its checks
+  (`evc/` in the test sources) and the approved test data change only when the person asks for that change in the
   session. In the AFK loop, never: write a question instead (`docs/questions/`, skill `zenwave-model-gap`).
 - What is left out on purpose is in `docs/scope.md`: "Out" is not built, "Not now" is neither built nor designed around.
 - What is in neither the models nor the scope is a gap. Write a question, with options and a recommendation; never
@@ -19,6 +21,6 @@ Where the models and the test data are, the shape of the project and its command
 - Generated structure is not hand-edited: when a regenerated file is wrong, the model is. Generated-once files
   (service implementations, listeners, mappers, tests) are ours to fill.
 - Regeneration is a HITL step, by the person on their own or assisted by `zenwave-regenerate`; never in the AFK loop.
-- `docs/tasks.md` is the board of the flow in progress. Once its baseline is tagged, only the orchestrator changes it.
-- AFK commits go to `afk/<flow>`, unsigned, with `AI-Agent`, `AI-Model` and `AI-Orchestrator` trailers. A person
+- `docs/tasks.md` is the board of the iteration in progress. Once its baseline is tagged, only the orchestrator changes it.
+- AFK commits go to `afk/<iteration>`, unsigned, with `AI-Agent`, `AI-Model` and `AI-Orchestrator` trailers. A person
   reviews and merges them with a signed merge.

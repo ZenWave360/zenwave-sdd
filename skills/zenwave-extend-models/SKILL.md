@@ -6,6 +6,8 @@ description: Brownfield modeling - take a new business flow, the ZFL or the even
 
 # Extend the ZDL models for a new flow
 
+Here a **flow** is any new behavior already decided: a ZFL, an event model, or both.
+
 The system is running: it has code, ZFL flows and one ZDL per bounded context. A new business flow was decided and
 written with `zenwave-grill-domain`: as a ZFL, as an event model when no process of the system is needed
 ([event-models.md](references/event-models.md)), or both. That flow asks things of the existing contexts that their ZDL does
@@ -27,12 +29,13 @@ does not change the new ZFL flow, nor any existing one: a gap in the flow goes b
 
 ## 1. Inputs
 
-The person points at the new ZFL flow. From the overlay (`docs/zenwave-sdd-overlay.md`), or from the person, you need:
+The person points at the new flow, its ZFL or its event model, or at the iteration that holds it
+(`docs/iterations/<id>/`). From the overlay (`docs/zenwave-sdd-overlay.md`), or from the person, you need:
 
 | What | Why |
 |---|---|
-| the new ZFL flow | what is asked of each context |
-| the existing ZDL of every bounded context in the flow's `systems` block | what is there already |
+| the new event model, and the ZFL if there is one | what is asked of each context |
+| the existing ZDL of every bounded context the flow touches (with a ZFL, its `systems` block) | what is there already |
 | the existing ZFL flows | what else depends on the same commands, events and states |
 | the API contracts (OpenAPI, AsyncAPI) | who consumes what today |
 | the test data (`data.sql`, JSON aggregates) and the code, read-only | what a model change would affect |
@@ -47,8 +50,8 @@ do not mix new findings with old ones.
 
 ## 2. What the flow asks of each context
 
-Walk the new flow from each `start` to each `end`, and for every system in its `systems` block list what its ZDL must
-have:
+Walk the new flow: a ZFL from each `start` to each `end`, an event model from the first screen to the last one. For every
+context it touches, list what its ZDL must have:
 
 - **Commands**: every command the flow calls on the context, with its input (the fields the triggering event or the
   `start` provides), its output, and the events it emits (`withEvents`, one alternative per `@outcome` branch).
@@ -125,8 +128,10 @@ Tell the person: the files changed, the change list as it ended, the `TODO(quest
 
 1. **Review the projections** of the changed aggregates in the IDE.
 2. **`zenwave-grill-models`** on the new flow and the changed contexts.
-3. **Generate.** ZenWave SDK projects: run the plugins of `zenwave-scripts.zw`. Files generated once (service
+3. **The contract**: `zenwave-verification-contract` for the iteration, even when it has one guarantee.
+4. **Generate.** ZenWave SDK projects: run the plugins of `zenwave-scripts.zw`. Files generated once (service
    implementations, listeners, mappers, tests, test data) are not overwritten by a normal run, so a new command in an
    existing service shows up as a missing method. Review `git diff`.
-4. **Test data**: `zenwave-test-scenarios` for the new states, branches and outcomes.
-5. **The board**: `zenwave-tasks-from-code-and-models` for the new flow, then `zenwave-gate-check` and a new baseline.
+5. **Test data**: `zenwave-test-scenarios` for the new states, branches and outcomes.
+6. **The checks**: `zenwave-executable-contract`.
+7. **The board**: `zenwave-tasks-from-code-and-models` for the iteration, then `zenwave-gate-check` and a new baseline.

@@ -13,8 +13,10 @@
   - Model your domain using: ZDL for each bounded context, event models for what each person sees and does, ZFL for the processes the system coordinates, OpenAPI and AsyncAPI for the contracts.
   - Navigate and explore your models using ZenWave Platform for VSCode
   - Challenge your models assisted by your best AI agents.
+  - Decide what must be demonstrated before release: the verification contract.
   - Generate Test data for each use case. Behaviour-Driven development by example.
   - Optionally generate a complete backend for Spring Boot (Java or Kotlin) with ZenWave SDK
+  - Turn the contract into executable checks, before there is an implementation.
   - Ask your agent to split it into tasks sliced vertically.
   - Iterate until you are ready to approve and hand over to the agentic loop.
 - **Away from keyboard (AFK).** Once you approve and tag that baseline:
@@ -64,7 +66,7 @@ check). It creates, only if missing, `docs/zenwave-sdd-overlay.md`, `.zenwave/ro
   one, or a packaged jar), the shape (microservices or modulith), and the commands to compile, run the focused tests,
   run the full suite and lint the models. Every skill reads it first and stops if it is incomplete. The lines marked
   `<after generation: ...>` and `<after test data: ...>` are the exception: they are facts that do not exist yet (where
-  the test data is, how long the full suite takes). The skills fill them in as the flow goes, and the gate check
+  the test data is, how long the full suite takes). The skills fill them in as the iteration goes, and the gate check
   reports what is still missing.
 - [`.zenwave/routing.md`](templates/routing.md): which worker takes each kind of work (mechanical, bounded, advanced,
   review), who is the fallback, how Codex and Grok are started, how many tasks run at once, and which files no worker
@@ -75,7 +77,11 @@ grep -n '<' docs/zenwave-sdd-overlay.md | grep -v '<after '    # no placeholder 
 git add -A && git commit -m "chore: set up zenwave-sdd"
 ```
 
-## 2. The HITL loop, for one business flow
+## 2. The HITL loop, for one iteration
+
+An **iteration** is a group of use cases designed, approved, built and verified together
+([format](templates/iteration-format.md)). It can be every use case of a first version, or some outcomes of one. A use case may
+need a ZFL flow, an event model or only a command: the iteration does not care which.
 
 **2.1 Discover the domain and draft the models** (a new project). Bring what you have: a brief or PRD, Event Storming
 pictures, meeting transcripts.
@@ -93,6 +99,7 @@ commands, events, outcomes and rules are decided. When you confirm the understan
 - `docs/domain.md`, a one-page summary with the list of flows
 - `docs/scope.md`, what the product does not do, on purpose
 - `docs/questions/`, what you could not decide yet
+- `docs/iterations/<id>/iteration.md`, the use cases that are built now
 - one event model per person and task: what they see, ask for and see next
 - one ZFL file per business process that the system coordinates, if there are any
 - one ZDL per bounded context, in your deployment shape, linted
@@ -129,7 +136,7 @@ It changes nothing else in the existing ZDL, and lints them.
 **2.3 Challenge the models.**
 
 ```text
-/zenwave-grill-models place-order-flow
+/zenwave-grill-models 01-place-an-order
 ```
 
 The agent lints the models and looks for contradictions, missing correlations, fields with no source, branches that
@@ -141,7 +148,17 @@ never end, side effects never compensated. It asks you about each one, and gener
 Meanwhile, review the projections in the ZenWave IDE plugin: flow and sequence diagrams per branch, state machines,
 the API contracts. Repeat until there are no questions left.
 
-**2.4 Generate** (ZenWave SDK projects).
+**2.4 The verification contract.**
+
+```text
+/zenwave-verification-contract 01-place-an-order
+```
+
+It proposes, and you decide, what must be demonstrated before release: a few falsifiable guarantees in business words, each
+with the technique, the evidence you accept and the defects it must detect. It generates
+`docs/iterations/<id>/verification-contract.md` ([format](templates/verification-contract-format.md)). You approve it.
+
+**2.5 Generate** (ZenWave SDK projects).
 
 > [ZenWave SDK](https://www.zenwave360.io/): *Model your domain. Generate the boring parts.* From ZDL, OpenAPI and
 > AsyncAPI it generates Spring Boot services, event adapters (Kafka, Spring Cloud Stream, Spring Modulith), tests and
@@ -158,7 +175,7 @@ command each one shows. It generates:
 Compile, look at the generated code, and if something is wrong, go back to the models: early code is throwaway code.
 Commit when the structure is right.
 
-**2.5 Test data**, the cases your tests start from (JPA projects):
+**2.6 Test data**, the cases your tests start from (JPA projects):
 
 ```text
 /zenwave-test-data
@@ -166,7 +183,7 @@ Commit when the structure is right.
 ```
 
 `zenwave-test-data` writes one consistent example per entity. `zenwave-test-scenarios` writes a fixture for every
-precondition, branch, failure and outcome of the flows. Together they generate:
+precondition, branch, failure and outcome of the use cases. Together they generate:
 
 - `data.sql`, with the scenario chains and their ids (`C-01`…) in its header
 - the same data as JSON aggregates, for the in-memory unit tests
@@ -176,18 +193,36 @@ Both skills add one row to the overlay, "Test data and scenario matrix", that po
 chains and the fixed test "now" stay in the header, the overlay only points at them. Once approved, agents never
 change them.
 
-**2.6 The board.**
+**2.7 The executable verification contract.**
 
 ```text
-/zenwave-tasks-from-code-and-models place-order-flow      # there is code: generated with ZenWave SDK or not
-/zenwave-tasks-from-models place-order-flow               # there is no code yet
+/zenwave-executable-contract 01-place-an-order
 ```
 
-Tell it where everything is, if the overlay does not say: the ZFL file, the ZDL models, the API contracts, the code,
+An agent turns the approved contract into checks: examples, properties, generated sequences and forbidden scenarios. It works
+from the spec and never looks at an implementation, so the checks cannot be bent to fit one. What the spec leaves ambiguous
+shows up here, with you present. It generates:
+
+- the checks, in `src/test/java/<package>/evc/` and `src/test/evc/`, compiling and failing because the behavior is missing
+- `docs/iterations/<id>/evc.md`: which check proves each guarantee, and what the application must offer for them to run
+
+It comes before the board, because each slice says which guarantees it proves. Once approved, agents run them and never
+change them. At the end of the AFK loop, `docs/iterations/<id>/assurance-report.md` says what was demonstrated, with which evidence,
+and you decide the release ([format](templates/verification-contract-format.md)).
+
+**2.8 The board.**
+
+```text
+/zenwave-tasks-from-code-and-models 01-place-an-order      # there is code: generated with ZenWave SDK or not
+/zenwave-tasks-from-models 01-place-an-order               # there is no code yet
+```
+
+Tell it where everything is, if the overlay does not say: the use cases, the event models, the ZDL and ZFL models, the API contracts, the code,
 the test data.
 
 ```text
-/zenwave-tasks-from-code-and-models place-order-flow
+/zenwave-tasks-from-code-and-models 01-place-an-order
+    use cases: ../arcadia-editions-modulith-api/use-cases/*.md
     zfl: ../arcadia-editions-modulith-api/business-flows/place-order-flow.zfl
     zdl: ../arcadia-editions-modulith-api/*-domain-model.zdl
     apis: ../arcadia-editions-modulith-api/*-openapi.yml
@@ -197,27 +232,28 @@ the test data.
 
 It generates `docs/tasks.md` ([format](templates/board-format.md)):
 
-- one vertical slice per path of the flow, the happy path first (the tracer bullet)
+- vertical slices by use-case outcome, the good outcome of the first use case first (the tracer bullet)
+- each guarantee of the contract, at the slice that proves it
 - each task with its model lines, its test data, its focused tests, its difficulty and what blocks it
 
 Review it: the mistake to look for is a slice that is a layer ("all the mappers").
 
-**2.7 The gate.**
+**2.9 The gate.**
 
 ```text
-/zenwave-gate-check place-order-flow
+/zenwave-gate-check 01-place-an-order
 ```
 
-It checks what can be checked (lint, open questions, test data, the board's DAG, the AFK setup, a clean tree), and that the
+It checks what can be checked (lint, open questions, test data, a check for every guarantee, the board's DAG and its coverage, the AFK setup, a clean tree), and that the
 overlay says where the test data is, how long the full suite takes and which tests fail at the baseline (it prints the
 line to add, it does not edit) and asks you
-to confirm what only you can: that the models were challenged, the projections reviewed, the test data and the board
-approved. It generates:
+to confirm what only you can: that the models were challenged, the projections reviewed, the contract, the test data and
+the board approved. It generates:
 
 - the gate checklist, filled in
-- the commands to commit, tag and push the baseline, `baseline/<flow>-<n>`, in this repository and in each one with models
+- the commands to commit, tag and push the baseline, `baseline/<iteration>-<n>`, in this repository and in each one with models
 
-The tag is the contract: the AFK loop works from it and never changes models, contracts or test data.
+The tag is the contract: the AFK loop works from it and never changes models, contracts, checks or test data.
 
 ## 3. The AFK loop
 
@@ -279,7 +315,7 @@ agents in a worktree inside a container and has loop templates; the board and th
 
 ## Reference
 
-The eight skills marked ✋ run only when you type their name (`disable-model-invocation: true`): they need your answers or
+The ten skills marked ✋ run only when you type their name (`disable-model-invocation: true`): they need your answers or
 change what you approve, so an agent never starts one by itself. The others are also used by the agents.
 
 | Skill | Loop | What it does |
@@ -288,9 +324,11 @@ change what you approve, so an agent never starts one by itself. The others are 
 | ✋ [zenwave-models-from-events](skills/zenwave-models-from-events/SKILL.md) | HITL | the event models came first: derives a ZDL for each module that has none, and asks for what an event model does not say. It reads the Mermaid class and state diagrams beside them too |
 | ✋ [zenwave-extend-models](skills/zenwave-extend-models/SKILL.md) | HITL | existing project: takes a new flow, a ZFL or an event model, and adds to each existing ZDL what the flow needs, change list first |
 | ✋ [zenwave-grill-models](skills/zenwave-grill-models/SKILL.md) | HITL | challenge the models; resolve open questions |
+| ✋ [zenwave-verification-contract](skills/zenwave-verification-contract/SKILL.md) | HITL | what must be demonstrated before release: guarantees, evidence, defects to detect |
 | ✋ [zenwave-regenerate](skills/zenwave-regenerate/SKILL.md) | HITL | after a model change on existing code: regenerate in a scratch worktree, merge only what the change adds, stub the rest |
 | ✋ [zenwave-test-data](skills/zenwave-test-data/SKILL.md) | HITL | one consistent example per entity, `data.sql` and JSON |
 | ✋ [zenwave-test-scenarios](skills/zenwave-test-scenarios/SKILL.md) | HITL | a fixture chain per precondition, branch and outcome |
+| ✋ [zenwave-executable-contract](skills/zenwave-executable-contract/SKILL.md) | HITL | the checks of every guarantee, from the spec and never from the implementation |
 | [zenwave-tasks-from-code-and-models](skills/zenwave-tasks-from-code-and-models/SKILL.md) | HITL, exit | the board when code exists, from the code and the models; the final check |
 | [zenwave-tasks-from-models](skills/zenwave-tasks-from-models/SKILL.md) | HITL, exit | the board when there is no code yet; the final check |
 | ✋ [zenwave-gate-check](skills/zenwave-gate-check/SKILL.md) | gate | the checklist before tagging the baseline |
@@ -303,8 +341,9 @@ change what you approve, so an agent never starts one by itself. The others are 
 | `use-cases/` | what each actor wants to achieve, and how it can end; in the models' repository, beside the flows |
 | `GLOSSARY.md`, `docs/adr/`, `docs/domain.md` | the language, the decisions, the domain summary |
 | `docs/zenwave-sdd-overlay.md` | where the models and the test data are, the shape, the commands, how long the full suite takes |
-| `docs/tasks.md`, `docs/tasks/` | the board of the flow in progress, and the archived ones |
-| `docs/questions/` | what nobody had decided, model gaps included: waiting for, or with, your decision |
+| `docs/iterations/<id>/` | the use cases of each iteration, its verification contract and the map of its checks |
+| `docs/tasks.md`, `docs/tasks/` | the board of the iteration in progress, and the archived ones |
+| `docs/questions/` | what nobody has decided, model gaps included; once you decide, the answer goes to the spec or an ADR and the question is deleted |
 | `docs/scope.md` | what the product does not do, on purpose: "Out" and "Not now" |
 | `docs/backlog.md` | work no model asks for; only you change it, agents propose items |
 | `.zenwave/routing.md` | which worker and model take each kind of work, the limits, the protected files |
