@@ -71,8 +71,8 @@ Read every model together and build the list of findings. For each flow path (fr
   (`<plural>List` needs a list method, `<instance>Details` a get method and, in a failure, an `id`); an `onFailure`
   key that is not an error of the method's result; an action no state of its `@transition` reaches, or one available
   in every state; a long text field without `@widget("textarea")`.
-- **Use cases** ([use-case-format.md](references/use-case-format.md)): an `end` outcome of a flow that no end of its
-  use case covers, or an end no branch reaches; a goal the good end does not achieve; an actor that is not the
+- **Use cases** ([use-case-format.md](references/use-case-format.md)): an `end` outcome of a flow that no outcome of its
+  use case covers, or an outcome no branch reaches; a goal the good outcome does not achieve; an actor that is not the
   `@actor` of the flow's `start`; a flow no use case links to. A project without use cases is one finding, not many:
   offer to write them, asking for each goal.
 - **Event models**, when the project has them: a use case a person walks through that has none; a screen with nothing

@@ -62,7 +62,7 @@ Walk these branches. Each answer opens the next ones; the order is a guide, not 
    (a `@listener`, or a ZFL when it has to wait, retry, join, undo or keep an order).
 3. **Business flows**: only the processes that this question sends to a ZFL; there may be none. Each from the actor's intent (`start`) to every way it can end
    (`end` outcomes: success, rejection, cancellation, expiry). Name them. One flow per process that a person would
-   explain separately. Every `end` outcome is covered by an end of its use case. A flow that serves no use case is a
+   explain separately. Every `end` outcome is covered by an outcome of its use case. A flow that serves no use case is a
    question.
 4. **Policies**: in each flow, every `when <event> do <command>`, the business rule behind it, and what it may emit.
    Every branch: `@outcome`, `@failure` (technical, retried) versus a business rejection (not retried).
@@ -179,7 +179,7 @@ validated.
 
 **Quality pass.** Run the checklist at the end of modeling-rules.md on each ZDL, and check every ZFL against the
 glossary: every identifier in a model is in the glossary and the other way round, and no model contradicts an ADR. Every link of a use case names a file and an element that exist,
-and every `end` outcome of a flow is covered by an end of its use case.
+and every `end` outcome of a flow is covered by an outcome of its use case.
 
 ## Hand over
 

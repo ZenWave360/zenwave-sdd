@@ -9,7 +9,7 @@ models, and the documents made for people to read start from them.
 
 - **Actor:** Customer
 - **Goal:** get a piece of a limited edition before it sells out, and pay only if the order goes ahead
-- **Ends:**
+- **Outcomes:**
   - the order is confirmed, paid and scheduled for shipping, and the customer is told
   - the edition is sold out: no order is created and nothing is charged
   - the order is cancelled, because the payment, the shipping or the time to pay failed: nothing is charged
@@ -19,7 +19,7 @@ models, and the documents made for people to read start from them.
 - **Title**: what the actor does, in the words of the business.
 - **Actor**: a person, a role or another system. Never invented: when no input names one, ask.
 - **Goal**: what the actor wants, not what the system does. It is in no model, so the person decides it.
-- **Ends**: the good one first, then all the others, in business words. Every `end` outcome of the flow is covered by
+- **Outcomes**: the good one first, then all the others, in business words. Every `end` outcome of the flow is covered by
   one of them. Without a flow, they are the results of the command: its success and each business error.
 - **Model**: a link to the ZFL flow or, when the use case needs no flow, straight to the ZDL element. More than one
   link is fine.
