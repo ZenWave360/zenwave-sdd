@@ -130,7 +130,8 @@ Never overwrite a model that exists without the person's say.
   branches, `@compensates`, `@time`, and the `end` outcomes;
 - each business rule of the flow in a `rules` block inside the flow, `rules (<Aggregate>)` when it is about one
   aggregate, with a short name and its text in the language of the glossary, with the glossary's identifiers for
-  every command and event; the policy that applies a rule carries `@rules(<name>, ...)`. A rule is not a policy:
+  every command and event; the policy that applies a rule carries one `@rules(<name>, <name>, ...)`
+  with all of them, not one `@rules` for each. A rule is not a policy:
   a policy is `when <event> do <command>`.
 
 **Then one ZDL per bounded context.** Apply [modeling-rules.md](references/zenwave-languages/modeling-rules.md) to
