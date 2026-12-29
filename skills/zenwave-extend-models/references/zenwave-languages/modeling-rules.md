@@ -100,6 +100,7 @@ Layout:
 
 - The `rules (<Entity>)` block of an entity goes right after that entity, never before it. Write `rules`, never
   `policies`: `policies` is a deprecated alias of `rules`.
+- A command that applies several rules names them in one annotation, `@rules(one, two, three)`, not in one `@rules` for each.
 - Every enum value carries an explicit numeric id, consecutive from 1 in the order of declaration:
   `CONFIRMED(1)`, `CANCELLED(2)`. A value added later takes the next free id; existing ids never change
   or get reused, because they may already be persisted.
