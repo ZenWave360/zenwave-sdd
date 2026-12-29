@@ -278,6 +278,47 @@ NOTE: For entities, the generated code depends on the persistence technology use
 - MongoDB generates nested objects, while
 - JPA generates embedded entities with all columns in the same table. Nested arrays are not supported in JPA.
 
+#### Copying Fields
+
+`@copy(Type)` gives an entity, input, output or event the fields of another one, so you do not write them twice.
+
+It is part of the language: the ZDL parser copies the fields, so everything that reads a ZDL has them, as if you had written them in the type. That includes all the SDK plugins, the diagrams, the generated documentation, the editor and lint.
+
+```zdl
+input ContactData {
+    name String required maxlength(100)
+    email String required
+}
+
+@copy(ContactData)
+input RegisterCustomerInput {
+    acceptsTerms Boolean required
+}
+
+@copy(RegisterCustomerInput)
+event CustomerRegistered {
+    customerId String required
+    email String
+}
+```
+
+`CustomerRegistered` has these fields, in this order:
+
+| Field                                 | Comes from                                                  |
+| ------------------------------------- | ----------------------------------------------------------- |
+| `name String required maxlength(100)` | `ContactData`, through `RegisterCustomerInput`              |
+| `email String`                        | `CustomerRegistered`: its own field replaces the copied one |
+| `acceptsTerms Boolean required`       | `RegisterCustomerInput`                                     |
+| `customerId String required`          | `CustomerRegistered`                                        |
+
+- **What is copied.** Each field with its type, validations, annotations and documentation. Copied fields come first, then the own ones.
+- **What is not copied.** Relationships, the annotations of the type (`@aggregate`, `@lifecycle`, `@asyncapi`...) and the `id` that entities have without writing it. An event that needs the id of its entity declares it, like `customerId` above.
+- **Same name.** A field written in the type replaces the copied one completely, validations included.
+- **Chains.** The copied type can have its own `@copy`. The order in which the types are written does not matter.
+- **No inheritance.** The types are not related. `@extends(Entity)` is for a class hierarchy, and `@skip` for a type that only exists to be copied: both are read by each plugin, not by the parser, so what they do depends on the plugin.
+
+Tools that read the parsed model find the copied fields in `fields`, each one with `copiedFrom`, the name of the type that declares it.
+
 ### Enums
 
 Enums are compatible with [JDL enums](https://www.jhipster.tech/jdl/enums) with some differences:
@@ -696,7 +737,7 @@ For code generators, programming agents, and tools that need the exact language 
 
 ## Annotations
 
-ZDL accepts any annotation name: it is the SDK plugins that interpret them. These are the annotations that ZenWave SDK and these docs use.
+ZDL accepts any annotation name, and in general it is each SDK plugin that interprets them: `@skip` or `@extends` do what the plugin you run does with them. `@copy` is different: the ZDL parser resolves it, so it works the same everywhere. These are the annotations that ZenWave SDK and these docs use.
 
 | Annotation                                                               | On                               | Meaning                                                                                                                                                                                                                             |
 | ------------------------------------------------------------------------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -705,9 +746,9 @@ ZDL accepts any annotation name: it is the SDK plugins that interpret them. Thes
 | `@vo`                                                                    | entity                           | Value object: no id, no version and no persistence annotations.                                                                                                                                                                     |
 | `@auditing`                                                              | entity                           | Adds `createdDate`/`createdBy` and `lastModifiedDate`/`lastModifiedBy`.                                                                                                                                                             |
 | `@abstract`                                                              | entity                           | Abstract base of a class hierarchy.                                                                                                                                                                                                 |
-| `@extends(Entity)`                                                       | entity                           | Extends another entity (Java class extension).                                                                                                                                                                                      |
-| `@copy(Type)`                                                            | entity, input, output, event     | Copies the fields of another type, without inheritance.                                                                                                                                                                             |
-| `@skip`                                                                  | entity, enum                     | Not generated, e.g. a base type used only by `@copy`.                                                                                                                                                                               |
+| `@extends(Entity)`                                                       | entity                           | Extends another entity (Java class extension). Interpreted by each plugin.                                                                                                                                                          |
+| `@copy(Type)`                                                            | entity, input, output, event     | Copies the fields of another type, without inheritance. Resolved by the parser, for every tool. See [Copying Fields](#copying-fields).                                                                                              |
+| `@skip`                                                                  | entity, enum                     | Not generated, e.g. a base type used only by `@copy`. Interpreted by each plugin.                                                                                                                                                   |
 | `@input`                                                                 | enum                             | Generates the enum in the input package.                                                                                                                                                                                            |
 | `@inline`                                                                | input                            | Expands the input fields into the parameters of the generated command method.                                                                                                                                                       |
 | `@json`                                                                  | field                            | Field stored as JSON.                                                                                                                                                                                                               |
