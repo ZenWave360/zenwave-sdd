@@ -44,7 +44,10 @@ the ZFL file: lint and fix the ZDLs first.
 
 - **Errors** (`zfl.syntax`, `zfl.parser`, `zfl.semantic`, `zfl.zdl-not-found`, `zfl.zdl-invalid`): fix them. Only the
   first syntax error is reported, and nothing else is checked until it is fixed.
-- **Warnings of the flow against its ZDLs** (`zfl.semantic`, `zfl.lint`, `zfl.walk`): fix them, or say why not.
+- **Warnings of the flow against its ZDLs** (`zfl.semantic`, `zfl.lint`, `zfl.walk`, `zfl.zdl.*`): fix them, or say why
+  not. `zfl.zdl.*` is what the flow uses and the ZDL of the system lacks: a service (`service-missing`), a command
+  (`command-missing`), an event (`event-missing`), an emitted event that is not in the `withEvents` of its method
+  (`event-not-declared`), or a `@transition` on a command that runs on an entity with a lifecycle (`no-transition`).
 - **Warnings of the model checker** (`zfl.explore.E1` to `E8`): it explores every order in which events and timers can
   happen. Each finding has `trace`, the steps that lead to it, and most have `mermaid`, the same steps as a sequence
   diagram. They are questions about the design, not errors to silence: read the trace, and let the person decide. Never
@@ -64,6 +67,3 @@ the ZFL file: lint and fix the ZDLs first.
 
 E6 is often not a problem: a flow only uses part of a lifecycle, and the states that other flows reach show up here. One
 that no flow of the project reaches is worth a question.
-
-The lint does not check yet that each service and command of the flow exists in its ZDL, nor that each emitted event is
-in the `withEvents` of its method: the editor does. Without it, check those by reading.
