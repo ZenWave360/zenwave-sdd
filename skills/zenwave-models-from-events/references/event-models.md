@@ -82,6 +82,15 @@ a step of the person, and nothing comes out of it. So the `evt` and the `rmo` bo
 - **Always write `->>`** from an event to the command that emits it. Without it Mermaid draws the arrow from the nearest
   earlier step of another lane, which may be the wrong one. Two endings of one
   command go in the same diagram, each event with its `->>` to the command.
+- **An event of an ending that failed** is written as any other. Which one it is goes in the ZDL, `@failure(events: StockUnavailable)` on the
+  command, and the navigation map draws it in red. Mermaid has no colour for one step. When the person then sees another screen, it goes at the
+  end with `->>` to that event; without it, the person stays on the form:
+
+  ```
+  tf 05 ui Customer.OrderStatus
+  tf 06 evt Orders.StockUnavailable ->> 02
+  tf 07 ui Customer.SoldOut ->> 06
+  ```
 - **What the person needs has to be seen before**: the diagrams of a file are read in order, so show the query that
   gives the data before the command that asks for them.
 - **When the person chooses something between two queries, they are two screens**, with a `ui` in between and no `cmd`, because
