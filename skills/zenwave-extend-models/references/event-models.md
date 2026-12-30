@@ -84,6 +84,19 @@ a step of the person, and nothing comes out of it. So the `evt` and the `rmo` bo
   command go in the same diagram, each event with its `->>` to the command.
 - **What the person needs has to be seen before**: the diagrams of a file are read in order, so show the query that
   gives the data before the command that asks for them.
+- **When the person chooses something between two queries, they are two screens**, with a `ui` in between and no `cmd`, because
+  nothing changes in the system. The person picks a facility and then sees its slots:
+
+  ```
+  tf 01 rmo Facilities.listOfferedFacilities
+  tf 02 ui Citizen.OfferedFacilities
+  tf 03 rmo Bookings.getSlotAvailability
+  tf 04 ui Citizen.FreeSlots
+  ```
+
+  The clue is that the second query needs something of the first, such as its `facilityId`. Two queries that are seen together, such
+  as a list with its detail beside it, are one screen: both go to the same `ui`, with `->>` from it to each one. When it is not clear
+  which one it is, ask.
 - The data of a command are optional. When they help, `cmd Bookings.cancelBooking { id: String }` on one line, or
   `[[Name]]` and a `data Name { ... }` block with one field per line. All the required fields, or none.
   A brace opened on the line of the command and closed some lines below is a syntax error in Mermaid.
