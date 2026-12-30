@@ -62,5 +62,5 @@ src/test/resources/data/*
 
 ## Commands of this project
 
-The orchestrator and the workers use the ones in `docs/zenwave-sdd-overlay.md`. Only set here what is specific to
+The orchestrator and the workers use the ones in `docs/project.md`. Only set here what is specific to
 unattended work: nothing by default.

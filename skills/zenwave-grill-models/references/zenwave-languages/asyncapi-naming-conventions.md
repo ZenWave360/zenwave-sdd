@@ -1,7 +1,7 @@
 # ZDL AsyncAPI Identity and Channel Naming
 
 > Examples use the organization prefix `com.arcadiaeditions`. Replace it with your
-> own reverse-domain prefix (`<org>`, from the project overlay) everywhere it
+> own reverse-domain prefix (`<org>`, from `docs/project.md`) everywhere it
 > appears: model ids, plugin ids and packages. These AsyncAPI rules apply to
 > microservices. In a modulith, consumers use `@listener` (see modeling-rules.md, section 7),
 > and these rules only apply to events you externalize to a broker.

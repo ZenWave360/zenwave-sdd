@@ -1,4 +1,4 @@
-# <Project>: ZenWave SDD overlay
+# <Project>
 
 What every zenwave-sdd skill and agent needs to know about this project: where the models are, its shape, its
 commands, and where its test data is. `AGENTS.md` points here. Replace every `<placeholder>`; the skills stop when

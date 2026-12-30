@@ -24,8 +24,8 @@ Two modes:
 
 ## 1. Inputs
 
-The person names the iteration ([iteration-format.md](references/iteration-format.md)) **and tells you where everything is**; what they do not say comes from the project overlay
-(`docs/zenwave-sdd-overlay.md`, referenced from `AGENTS.md`). Needed, all of them:
+The person names the iteration ([iteration-format.md](references/iteration-format.md)) **and tells you where everything is**; what they do not say comes from
+`docs/project.md`, referenced from `AGENTS.md`. Needed, all of them:
 
 | Input | What |
 |---|---|
@@ -51,11 +51,11 @@ An invocation can carry them, in any form the person likes:
     test data: src/test/resources
 ```
 
-What is not given and not in the overlay, look for in the conventional places; what you still cannot find, ask. Do
+What is not given and not in `docs/project.md`, look for in the conventional places; what you still cannot find, ask. Do
 not guess a location, and do not plan from a subset of the inputs: say which ones are missing and stop. No contract, or no
 checks yet: the steps before this one are `zenwave-verification-contract` and `zenwave-executable-contract`.
 
-If the overlay gives both a working copy and a packaged copy of the ZDLs, run its staleness check. Generated code
+If `docs/project.md` gives both a working copy and a packaged copy of the ZDLs, run its staleness check. Generated code
 reflects the packaged copy: a difference means "regenerate first" (`zenwave-regenerate`), not tasks. After a
 regeneration, each compile stub (`compile stub: implemented by a task of docs/tasks.md`) and each listener the
 regeneration left out (its report, or `.zenwave/handoff/<iteration>/`) is a task.
@@ -110,7 +110,7 @@ generated and which are the developer's, and how an unimplemented method looks (
 alternative" shape). For code written by hand, look for each model element in the code directly: a command with no
 method, a method that ignores a `@transition`, an event never emitted, a listener never wired.
 
-Run the project checks from the overlay (clean compile, unmapped targets, `TODO` markers) and use their output as
+Run the project checks from `docs/project.md` (clean compile, unmapped targets, `TODO` markers) and use their output as
 evidence.
 
 Whatever needs a field, event, command, state, listener or correlation the models don't have is a model gap: write

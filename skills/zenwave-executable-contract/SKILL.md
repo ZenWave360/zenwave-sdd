@@ -26,7 +26,7 @@ Format of `evc.md`, and where the checks live:
 ## 1. Inputs
 
 The person names the iteration ([iteration-format.md](references/iteration-format.md)). Needed: `verification-contract.md` with a date in `approved:` (without it, stop), the spec it links to,
-the test data, and the commands of the overlay.
+the test data, and the commands of `docs/project.md`.
 
 The project must compile and start, even with nothing implemented: generated structure, or an empty application. If there is
 no project yet, say so and stop: the person creates or generates it first.
@@ -65,7 +65,7 @@ that, or list it for the person.
 
 ## 4. Hand over
 
-Record in the overlay the row that points at the checks, with the command that runs them. Tell the person: the guarantees
+Record in `docs/project.md` the row that points at the checks, with the command that runs them. Tell the person: the guarantees
 and their checks, what the application must offer, the wrong implementations that would still pass, and the ambiguities closed in the spec. They
 approve the expected results and the mutation hypotheses, not every line of test code.
 

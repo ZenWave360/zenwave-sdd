@@ -36,11 +36,11 @@ installing the models package (`mvn install` of the models jar is the person's s
 ## 0. Preconditions
 
 - The models are changed, linted and packaged. The project points at the new models version (`pom.xml`,
-  `zenwave-scripts.zw`). Read both from the overlay (`docs/zenwave-sdd-overlay.md`).
+  `zenwave-scripts.zw`). Read both from `docs/project.md`.
 - The working tree is clean apart from that version bump. If not, ask what to do with the changes.
-- Read the overlay's **protected files**: generated-always files the project changed on purpose (for example an
-  annotation added to `BaseMapper`, or a generated file removed) that a regeneration must never take. If the
-  overlay has no such list, look for them in the history (`git log --diff-filter=D`, commits touching generated
+- Read `docs/project.md`'s **protected files**: generated-always files the project changed on purpose (for example an
+  annotation added to `BaseMapper`, or a generated file removed) that a regeneration must never take. If
+`docs/project.md` has no such list, look for them in the history (`git log --diff-filter=D`, commits touching generated
   files) and propose the list in the report.
 
 ## 1. Regenerate in scratch
@@ -52,7 +52,7 @@ git worktree add <scratch> HEAD
 
 In `<scratch>`, run every plugin of `zenwave-scripts.zw` with `--force`: the `jbang zw -p <Plugin> ...` command each
 one shows, with the same dependencies and options. When a released version of a plugin is not available, use the
-version the overlay says (for example a `-SNAPSHOT`). Then run `git status` and `git diff` in `<scratch>`. That diff
+version `docs/project.md` says (for example a `-SNAPSHOT`). Then run `git status` and `git diff` in `<scratch>`. That diff
 is everything the generator would change.
 
 ## 2. Sort every changed file
@@ -64,7 +64,7 @@ is everything the generator would change.
 | **Generated-once** | service implementations (`*Impl`), listeners, listener mappers, controllers, tests, `data.sql`, fixtures, `DockerComposeInitializer` | only the hunks the model change added: new methods, new `@ApplicationModuleListener`/`@EventListener` methods, new mapper methods, new imports. Never the rest of the file |
 
 Ignore hunks that only reorder methods or imports. When you can't tell a file's kind, compare it with the generator's
-templates and the overlay, then ask. For each generated-once file, read the model lines behind each added hunk
+templates and `docs/project.md`, then ask. For each generated-once file, read the model lines behind each added hunk
 (`@listener`, `@calls`, a new command) and check that it belongs to the change.
 
 ## 3. Merge into the project
@@ -89,14 +89,14 @@ example), is left out. It becomes the first task of its slice. List each one, wi
 
 ## 5. Run everything
 
-Run the overlay's compile command and the full suite (`verify`, containers included). A new failure is caused by
+Run `docs/project.md`'s compile command and the full suite (`verify`, containers included). A new failure is caused by
 one of three things:
 - **A stub reached by an existing test:** turn it into a no-op, or leave its listener out (step 4).
 - **A changed signature:** adapt the test call, keeping the assertion.
 - **A module dependency the models now require** (a new cycle through event types): add it to the architecture
   test's tolerance list, with the model line that causes it.
 - **A test asserting behavior the model removed** (a source state a `@transition` no longer allows, an event a command
-  no longer emits): keep the model's version and the test. Record the test in the overlay's known failing tests at
+  no longer emits): keep the model's version and the test. Record the test in `docs/project.md`'s known failing tests at
   the baseline, with the model line and the task that fixes it.
 
 Never weaken an assertion or delete a test. If a failure has another cause, stop and report it. New test methods the

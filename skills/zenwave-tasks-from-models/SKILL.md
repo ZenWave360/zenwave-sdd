@@ -6,7 +6,7 @@ description: Build the task board (docs/tasks.md) of one iteration straight from
 # Tasks from the models
 
 Nothing is generated: the tasks build the structure and the behavior together. The models are still the whole spec;
-the stack, the layout and the conventions come from `AGENTS.md`, the overlay and the ADRs.
+the stack, the layout and the conventions come from `AGENTS.md`, `docs/project.md` and the ADRs.
 
 Two modes:
 
@@ -23,8 +23,8 @@ Two modes:
 
 ## 1. Inputs
 
-The person names the iteration ([iteration-format.md](references/iteration-format.md)) **and tells you where everything is**; what they do not say comes from the project overlay
-(`docs/zenwave-sdd-overlay.md`, referenced from `AGENTS.md`). Needed:
+The person names the iteration ([iteration-format.md](references/iteration-format.md)) **and tells you where everything is**; what they do not say comes from
+`docs/project.md`, referenced from `AGENTS.md`. Needed:
 
 | Input | What |
 |---|---|
@@ -34,7 +34,7 @@ The person names the iteration ([iteration-format.md](references/iteration-forma
 | the ZDL models | the ZDL of every bounded context on the paths |
 | the ZFL flows | the ones that take part, if there are any: many use cases have none |
 | the API contracts | the OpenAPI and AsyncAPI files of those contexts, if they exist |
-| the project | where the code will live (the repository or folders), the stack, the build and test commands: `AGENTS.md` and the overlay |
+| the project | where the code will live (the repository or folders), the stack, the build and test commands: `AGENTS.md` and `docs/project.md` |
 | the test data | `data.sql`, the JSON aggregates and the scenario matrix, if they exist yet |
 | ADRs and glossary | `docs/adr/`, `GLOSSARY.md` |
 
@@ -49,7 +49,7 @@ An invocation can carry them, in any form the person likes:
     test data: src/test/resources
 ```
 
-What is not given and not in the overlay, look for in the conventional places; what you still cannot find, ask. Do
+What is not given and not in `docs/project.md`, look for in the conventional places; what you still cannot find, ask. Do
 not guess a location, and do not plan from a subset of the inputs: say which ones are missing and stop. No contract, or no
 checks yet: the steps before this one are `zenwave-verification-contract` and `zenwave-executable-contract`.
 

@@ -58,8 +58,8 @@ Recommendation: A, it keeps the reservation per line that releaseStock already r
 
 **Every model line is a link**, so the person reviewing the question lands on it with one click, in the IDE and on
 GitHub: the text is `file:line`, the target is the path relative to the question file, with `#L<line>`.
-`[bookings-domain-model.zdl:377](../../architecture/models/bookings-domain-model.zdl#L377)`. Use the paths of the
-overlay; a model in another repository is linked by its path in the working copy (`../../../<repo>/...`). Line
+`[bookings-domain-model.zdl:377](../../architecture/models/bookings-domain-model.zdl#L377)`. Use the paths of
+`docs/project.md`; a model in another repository is linked by its path in the working copy (`../../../<repo>/...`). Line
 numbers move when a model changes: whoever edits a model or regenerates checks the open questions' links.
 
 Resolving a question is HITL work. The person decides, and the answer goes where it belongs: the models, a use case, an

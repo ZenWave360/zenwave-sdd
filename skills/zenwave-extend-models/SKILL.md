@@ -30,7 +30,7 @@ does not change the new ZFL flow, nor any existing one: a gap in the flow goes b
 ## 1. Inputs
 
 The person points at the new flow, its ZFL or its event model, or at the iteration that holds it
-(`docs/iterations/<id>/`). From the overlay (`docs/zenwave-sdd-overlay.md`), or from the person, you need:
+(`docs/iterations/<id>/`). From `docs/project.md`, or from the person, you need:
 
 | What | Why |
 |---|---|

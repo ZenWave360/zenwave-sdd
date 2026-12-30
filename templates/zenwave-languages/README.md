@@ -16,7 +16,7 @@ README is fetched from zenwave360.io (the examples from the Arcadia Editions rep
 | [examples/modulith/](examples/modulith/) | the same two contexts as **modulith** modules: consumers with `@listener(zdl: ..., event: ...)` or `@listener(event: ...)`, synchronous calls with `@calls` | the project's shape is a modulith with in-process events |
 | [grammar/Zfl.g4](grammar/Zfl.g4), [grammar/Zdl.g4](grammar/Zdl.g4) | the ANTLR grammars of dsl-kotlin, the parser the tools use | a syntax question the docs and the examples don't answer |
 
-Use the examples of one shape only: the shape is in the project overlay. Mixing `@asyncapi` consumers and `@listener`
+Use the examples of one shape only: the shape is in `docs/project.md`. Mixing `@asyncapi` consumers and `@listener`
 for the same event is a lint warning (`zdl.mixed-event-binding`).
 
 Three things the tools and the examples have not caught up with yet:

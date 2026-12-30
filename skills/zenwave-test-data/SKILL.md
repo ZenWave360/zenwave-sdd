@@ -26,7 +26,7 @@ An explicit invocation of `$zenwave-test-data` authorizes the complete workflow:
 - rewriting `src/test/resources/data.sql` and
   `src/test/resources/data/jpa/**`;
 - running the repository and service test suites specified below;
-- adding or updating **one row** of the project overlay (`docs/zenwave-sdd-overlay.md`), the one that points at the
+- adding or updating **one row** of `docs/project.md`, the one that points at the
   test data (step 6).
 
 Do not request a separate confirmation for these actions. Ask only before an
@@ -42,8 +42,8 @@ Work from three inputs, each authoritative for one thing:
 | **JPA entity classes** (`src/main/**/domain/*.kt|java`) | JSON property names for the fixture files and for the contents of `jsonb` columns (Jackson uses property names, not `@Column` names) |
 | **ZDL + ZFL** | how records chain across bounded contexts (shared business keys such as `orderId`, `sku`, `customerId`), and which lifecycle states are consistent with each other at a given point of the flow |
 
-Find the ZDL and ZFL files through the project overlay (`docs/zenwave-sdd-overlay.md`);
-they are often in other repos or in a packaged jar. If the overlay is missing or its
+Find the ZDL and ZFL files through `docs/project.md`;
+they are often in other repos or in a packaged jar. If `docs/project.md` is missing or its
 paths don't resolve, ask. Don't guess.
 
 Never derive column or sequence names from entity names yourself. Read them from the DDL.
@@ -180,19 +180,19 @@ mvn -Dtest='*ServiceTest' -Dsurefire.failIfNoSpecifiedTests=false test
   `DockerComposeInitializer` (its `DATABASENAME` placeholder breaks the Testcontainers
   DB URL) and `data.sql`. Check `git diff` for them after regenerating.
 
-## 6. Record it in the overlay
+## 6. Record it in `docs/project.md`
 
-When the data is written or refreshed and the validation has run, make the overlay point at it. In the "Where things
-are" table of `docs/zenwave-sdd-overlay.md`, add or update **one row**, "Test data and scenario matrix":
+When the data is written or refreshed and the validation has run, make `docs/project.md` point at it. In the "Where things
+are" table of `docs/project.md`, add or update **one row**, "Test data and scenario matrix":
 
 ```markdown
 | Test data and scenario matrix | `src/test/resources/data.sql` (header: one example per entity, chain `C-01`) and `src/test/resources/data/jpa/<Entity>/<n>.json` |
 ```
 
-- If the overlay still has the `<after test data: ...>` placeholder on that row, replace it.
+- If `docs/project.md` still has the `<after test data: ...>` placeholder on that row, replace it.
 - If the row already describes a scenario set (written by zenwave-test-scenarios), leave it: that skill owns it.
-- One line, and a pointer: what the data says stays in the `data.sql` header, so the overlay never contradicts it.
-- Touch nothing else in the overlay. If the project has no overlay, say so in the report and skip this step.
+- One line, and a pointer: what the data says stays in the `data.sql` header, so `docs/project.md` never contradicts it.
+- Touch nothing else in `docs/project.md`. If the project does not have that file, say so in the report and skip this step.
 
 ## Refreshing after a model change
 

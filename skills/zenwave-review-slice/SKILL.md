@@ -17,7 +17,7 @@ given.
 - The range to review: from the commit before the slice's first task to `HEAD` (you are given it, or take it from the
   `done:` fields). `git diff <base>..HEAD`, then the code around it.
 - The model lines, the ADRs, `GLOSSARY.md`, `docs/scope.md`.
-- The standards, which you are given in your prompt (pushed): `AGENTS.md`, the overlay's project rules, and the
+- The standards, which you are given in your prompt (pushed): `AGENTS.md`, `docs/project.md`'s project rules, and the
   conventions of the code next to the change.
 
 ## 2. The baseline is untouched
@@ -30,7 +30,7 @@ Anything listed is a FIX FIRST finding on its own: the AFK loop never edits the 
 
 ## 3. Run the full suite, once
 
-The overlay's full test command: unit tests and integration tests with Testcontainers loaded from `data.sql`. Record
+`docs/project.md`'s full test command: unit tests and integration tests with Testcontainers loaded from `data.sql`. Record
 the command and the result. A failure is a finding, with the test name and the first lines of the cause. A test that
 fails, then passes when rerun once, is reported as flaky, never hidden.
 

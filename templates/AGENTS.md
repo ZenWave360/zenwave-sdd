@@ -2,7 +2,7 @@
 
 This project is designed with ZenWave models and built with the zenwave-sdd skills, in two loops per iteration: a
 group of use cases, in `docs/iterations/<id>/`.
-Where the models and the test data are, the shape of the project and its commands: [docs/zenwave-sdd-overlay.md](docs/zenwave-sdd-overlay.md).
+Where the models and the test data are, the shape of the project and its commands: [docs/project.md](docs/project.md).
 
 - The models are the spec: the ZDL models say what exists, the event models what a person sees, asks for and sees next, and
   the ZFL flows when and why, for the processes the system coordinates. Use the terms of `GLOSSARY.md`.

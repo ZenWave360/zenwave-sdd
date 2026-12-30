@@ -828,7 +828,7 @@ The [Arcadia Editions models](https://github.com/arcadia-editions/arcadia-editio
 
 How the elements of a ZFL flow become ZDL: one model per bounded context, commands, events, synchronous calls,
 responses, lifecycles, transport annotations and identifiers. They hold for a new project and for a new flow on top of
-an existing one. The deployment shape (microservices or modulith) is in the project overlay and changes the transport
+an existing one. The deployment shape (microservices or modulith) is in `docs/project.md` and changes the transport
 annotations: use one shape only, never mix them.
 
 Examples use the Arcadia Editions names and the organization prefix `com.arcadiaeditions`: replace it with the
@@ -1192,7 +1192,7 @@ In summary:
 - client plugin id: `urn:<org>:<domain>:<subdomain>:asyncapi:client`
 - base package: `<org>.<domain>.<subdomain>`
 
-`<org>` is the organization's reverse-domain prefix from the project overlay (the
+`<org>` is the organization's reverse-domain prefix from `docs/project.md` (the
 examples in this skill use `com.arcadiaeditions`).
 
 - channel id: `<message-name>-<message-type>-<version>`
@@ -1238,7 +1238,7 @@ Before writing each file, verify:
 ### ZDL AsyncAPI Identity and Channel Naming
 
 > Examples use the organization prefix `com.arcadiaeditions`. Replace it with your
-> own reverse-domain prefix (`<org>`, from the project overlay) everywhere it
+> own reverse-domain prefix (`<org>`, from `docs/project.md`) everywhere it
 > appears: model ids, plugin ids and packages. These AsyncAPI rules apply to
 > microservices. In a modulith, consumers use `@listener` (see modeling-rules.md, section 7),
 > and these rules only apply to events you externalize to a broker.

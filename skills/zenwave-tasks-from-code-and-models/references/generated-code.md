@@ -18,7 +18,7 @@ adds (`zenwave-regenerate`, or by hand). After every regeneration, `git diff` sh
 
 ## Deployment shape
 
-Read it from the project overlay. It changes where the wiring lives.
+Read it from `docs/project.md`. It changes where the wiring lives.
 
 | | Microservices (Kafka + AsyncAPI) | Modulith |
 |---|---|---|
@@ -64,7 +64,7 @@ Every ZFL `when <Event> do <command>` needs an inbound adapter that receives the
 - Same-context edges (`PaymentFailed -> retryPayment`) are easy to miss. In a modulith they need a local
   `@listener(event: ...)` in the ZDL; if it is missing, that is a model gap, not code to hand-write.
 - `@time(...)`, `@timer`, `@actor(Scheduler)`: ZenWave generates no scheduler. A job on a persisted deadline
-  (`expiresAt`) with an injected `Clock`, unless the overlay says otherwise.
+  (`expiresAt`) with an injected `Clock`, unless `docs/project.md` says otherwise.
 - In microservices, the channel's binding in `application*.yml`, and the consumed AsyncAPI version matching the
   provider's.
 
@@ -105,4 +105,4 @@ grep -rn "TODO CUSTOM_REQUIRED\|TODO: implement\|TODO: call" src/main
 grep -rn "TODO: implement this test" src/test
 ```
 
-The overlay gives the project's real commands (JDK, wrapper, how the ZDLs reach the generator).
+`docs/project.md` gives the project's real commands (JDK, wrapper, how the ZDLs reach the generator).

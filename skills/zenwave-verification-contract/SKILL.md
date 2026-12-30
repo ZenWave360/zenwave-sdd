@@ -20,7 +20,7 @@ models or the use cases on its own.
 ## 1. Inputs
 
 The person names the iteration ([iteration-format.md](references/iteration-format.md)). If it has no `iteration.md`, ask
-which use cases are in and write it. Then read, from the overlay's paths: its use cases, their event models, ZDL and ZFL,
+which use cases are in and write it. Then read, from `docs/project.md`'s paths: its use cases, their event models, ZDL and ZFL,
 the ADRs, `docs/scope.md`, `docs/questions/`, and the contracts of earlier iterations.
 
 An open question about the behavior of one of its use cases comes first: resolve it with `zenwave-grill-models`.

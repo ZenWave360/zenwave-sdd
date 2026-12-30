@@ -2,7 +2,7 @@
 
 How the elements of a ZFL flow become ZDL: one model per bounded context, commands, events, synchronous calls,
 responses, lifecycles, transport annotations and identifiers. They hold for a new project and for a new flow on top of
-an existing one. The deployment shape (microservices or modulith) is in the project overlay and changes the transport
+an existing one. The deployment shape (microservices or modulith) is in `docs/project.md` and changes the transport
 annotations: use one shape only, never mix them.
 
 Examples use the Arcadia Editions names and the organization prefix `com.arcadiaeditions`: replace it with the
@@ -365,7 +365,7 @@ In summary:
 - client plugin id: `urn:<org>:<domain>:<subdomain>:asyncapi:client`
 - base package: `<org>.<domain>.<subdomain>`
 
-`<org>` is the organization's reverse-domain prefix from the project overlay (the
+`<org>` is the organization's reverse-domain prefix from `docs/project.md` (the
 examples in this skill use `com.arcadiaeditions`).
 - channel id: `<message-name>-<message-type>-<version>`
 - topic: `<domain>-<subdomain>.<message-name>.<message-type>.<content-type>.<version>`

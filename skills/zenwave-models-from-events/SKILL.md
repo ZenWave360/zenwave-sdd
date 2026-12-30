@@ -157,7 +157,7 @@ accepted in bulk: ask it on its own, or leave it undecided. An accepted guess lo
    when in its doc comment.
 8. **Between modules**: a view of one module that shows data of another. Who asks whom? Two modules that need each other are a
    sign that the view, or the module, is in the wrong place.
-9. **The project**, when no overlay says it: modulith or microservices, base package, persistence, the prefix of the `id`, and whether
+9. **The project**, when no `docs/project.md` says it: modulith or microservices, base package, persistence, the prefix of the `id`, and whether
    its commands have `@rest`: do not write paths unasked.
 
 What is settled goes to `GLOSSARY.md` ([format](references/glossary-format.md)), to an ADR when it is hard to undo
@@ -170,7 +170,7 @@ has that folder.
 
 Show first one table for each module, and the one of the arrows for each aggregate with states: aggregate, commands, queries, events, and for each row whether it is written or
 decided. Wait for the person's go. Then write one ZDL per module, following modeling-rules.md in the project's shape only,
-where the overlay (`docs/zenwave-sdd-overlay.md`) says the models are; without it, ask.
+where `docs/project.md` says the models are; without it, ask.
 
 A command returns its aggregate, as in the examples of the languages, unless the person says otherwise; one with `@transition` in a
 service of several aggregates has to, since that says which one changes. A query returns the entity when it has all that the view

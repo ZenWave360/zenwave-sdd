@@ -116,7 +116,7 @@ of use cases, flows and contexts, and ask for their confirmation of the shared u
 After the confirmation, draft every model. This is the work of this skill, not an extra: the person reviews and
 challenges the result, and nobody has to write the first version of a model by hand.
 
-**Where.** The locations decided in branch 6, or the overlay's. Without a decision, these defaults (say which you
+**Where.** The locations decided in branch 6, or `docs/project.md`'s. Without a decision, these defaults (say which you
 used): use cases in `architecture/use-cases/<name>.md`; flows in `architecture/business-flows/<flow>.zfl`; ZDL in `architecture/models/<context>-domain-model.zdl`
 for a modulith, or `<context>-api/domain-model.zdl` for microservices (one folder per context, as the examples do);
 event models in `architecture/eventmodeling/<person>-<task>.md`.

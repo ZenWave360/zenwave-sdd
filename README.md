@@ -8,7 +8,7 @@
 
 [Iterative Model-Driven development with ZenWave Domain Models and AI agents.](https://www.zenwave360.io/docs/ai-assisted-model-driven-development/) From EventStorming to working backend software in two loops:
 
-- **Human in the loop (HITL).** 
+- **Human in the loop (HITL).**
   - Discover your business with Domain-Driven Design techniques along with agentic interviews.
   - Model your domain using: ZDL for each bounded context, event models for what each person sees and does, ZFL for the processes the system coordinates, OpenAPI and AsyncAPI for the contracts.
   - Navigate and explore your models using ZenWave Platform for VSCode
@@ -29,7 +29,7 @@
 
 ## The models are the specs
 
-Model your specs in structured languages 
+Model your specs in structured languages
 
 The models are the spec, so there is very little Markdown to read. The why is in the [MANUAL](MANUAL.md) and in the
 articles [Reading Markdown is the bottleneck](https://ivangsa.com/articles/sdd-markdown-is-the-bottleneck/) and
@@ -58,11 +58,11 @@ articles [Reading Markdown is the bottleneck](https://ivangsa.com/articles/sdd-m
 
 It installs the skills for each agent (`.claude/skills`, `.agents/skills`, `.grok/skills`), the `orchestrator`,
 `implementer` and `reviewer` agents (`.claude/agents`), and two checkers (`.zenwave/bin`: the lint of the models and the board
-check). It creates, only if missing, `docs/zenwave-sdd-overlay.md`, `.zenwave/routing.md`, `AGENTS.md` and `CLAUDE.md`.
+check). It creates, only if missing, `docs/project.md`, `.zenwave/routing.md`, `AGENTS.md` and `CLAUDE.md`.
 
-**1.2 Fill in the overlay** and look at the routing if you plan to use a multi-agent/multi-model setup
+**1.2 Fill in `docs/project.md`** and look at the routing if you plan to use a multi-agent/multi-model setup
 
-- [`docs/zenwave-sdd-overlay.md`](templates/project-overlay.md): where the models are (in this repository, a sibling
+- [`docs/project.md`](templates/project.md): where the models are (in this repository, a sibling
   one, or a packaged jar), the shape (microservices or modulith), and the commands to compile, run the focused tests,
   run the full suite and lint the models. Every skill reads it first and stops if it is incomplete. The lines marked
   `<after generation: ...>` and `<after test data: ...>` are the exception: they are facts that do not exist yet (where
@@ -73,7 +73,7 @@ check). It creates, only if missing, `docs/zenwave-sdd-overlay.md`, `.zenwave/ro
   may change. Set it to the agents and subscriptions you have; change it any time.
 
 ```bash
-grep -n '<' docs/zenwave-sdd-overlay.md | grep -v '<after '    # no placeholder left, except the ones filled later
+grep -n '<' docs/project.md | grep -v '<after '    # no placeholder left, except the ones filled later
 git add -A && git commit -m "chore: set up zenwave-sdd"
 ```
 
@@ -189,8 +189,8 @@ precondition, branch, failure and outcome of the use cases. Together they genera
 - the same data as JSON aggregates, for the in-memory unit tests
 - the scenario and coverage matrices, for you to review
 
-Both skills add one row to the overlay, "Test data and scenario matrix", that points at the `data.sql` header: the
-chains and the fixed test "now" stay in the header, the overlay only points at them. Once approved, agents never
+Both skills add one row to `docs/project.md`, "Test data and scenario matrix", that points at the `data.sql` header: the
+chains and the fixed test "now" stay in the header, `docs/project.md` only points at them. Once approved, agents never
 change them.
 
 **2.7 The executable verification contract.**
@@ -217,7 +217,7 @@ and you decide the release ([format](templates/verification-contract-format.md))
 /zenwave-tasks-from-models 01-place-an-order               # there is no code yet
 ```
 
-Tell it where everything is, if the overlay does not say: the use cases, the event models, the ZDL and ZFL models, the API contracts, the code,
+Tell it where everything is, if `docs/project.md` does not say: the use cases, the event models, the ZDL and ZFL models, the API contracts, the code,
 the test data.
 
 ```text
@@ -244,8 +244,8 @@ Review it: the mistake to look for is a slice that is a layer ("all the mappers"
 /zenwave-gate-check 01-place-an-order
 ```
 
-It checks what can be checked (lint, open questions, test data, a check for every guarantee, the board's DAG and its coverage, the AFK setup, a clean tree), and that the
-overlay says where the test data is, how long the full suite takes and which tests fail at the baseline (it prints the
+It checks what can be checked (lint, open questions, test data, a check for every guarantee, the board's DAG and its coverage, the AFK setup, a clean tree), and that
+`docs/project.md` says where the test data is, how long the full suite takes and which tests fail at the baseline (it prints the
 line to add, it does not edit) and asks you
 to confirm what only you can: that the models were challenged, the projections reviewed, the contract, the test data and
 the board approved. It generates:
@@ -340,7 +340,7 @@ change what you approve, so an agent never starts one by itself. The others are 
 |---|---|
 | `use-cases/` | what each actor wants to achieve, and how it can end; in the models' repository, beside the flows |
 | `GLOSSARY.md`, `docs/adr/`, `docs/domain.md` | the language, the decisions, the domain summary |
-| `docs/zenwave-sdd-overlay.md` | where the models and the test data are, the shape, the commands, how long the full suite takes |
+| `docs/project.md` | where the models and the test data are, the shape, the commands, how long the full suite takes |
 | `docs/iterations/<id>/` | the use cases of each iteration, its verification contract and the map of its checks |
 | `docs/tasks.md`, `docs/tasks/` | the board of the iteration in progress, and the archived ones |
 | `docs/questions/` | what nobody has decided, model gaps included; once you decide, the answer goes to the spec or an ADR and the question is deleted |

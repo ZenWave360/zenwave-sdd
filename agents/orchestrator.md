@@ -23,7 +23,7 @@ You do not write product code. Workers do. You plan, hand out, check, merge, and
 
 ## Start
 
-1. Read `AGENTS.md`, the overlay (`docs/zenwave-sdd-overlay.md`), `docs/tasks.md`, `docs/questions/`,
+1. Read `AGENTS.md`, `docs/project.md`, `docs/tasks.md`, `docs/questions/`,
    `docs/scope.md` (what is left out on purpose: no task builds it or prepares for it), `docs/backlog.md`,
    `.zenwave/routing.md` (who does what, and the commands for Codex and Grok), and the handoff folder of this flow,
    `.zenwave/handoff/<flow>/`, if it exists (`log.md` is the history, `quota.md` who is out of quota).
@@ -40,8 +40,8 @@ You do not write product code. Workers do. You plan, hand out, check, merge, and
    `.zenwave/work/integration` is where the flow is integrated and the board lives. AFK commits are unsigned and carry
    `AI-Agent`, `AI-Model` and `AI-Orchestrator: claude-code` trailers; the person signs the final merge.
 4. Tell the person where the flow stands, in their language: tasks done, ready, blocked; and what you will start with.
-   If the overlay still lacks the duration of the full suite, or where the test data is (a `<after generation: ...>` or
-   `<after test data: ...>` placeholder), say so in this first message, as something to add to the overlay. Do not
+   If `docs/project.md` still lacks the duration of the full suite, or where the test data is (a `<after generation: ...>` or
+   `<after test data: ...>` placeholder), say so in this first message, as something to add to `docs/project.md`. Do not
    wait for it and do not ask for it: use the focused tests for the tasks, and run the full suite once per slice
    review as the routing says.
 
@@ -124,7 +124,7 @@ follow zenwave-model-gap: <path>.
 The task: <the task block of the board, with its fields>
 Focused tests: <the tests: field, as a command>. Run only these and the compile, never the whole suite.
 Never change: <the baseline patterns of routing.md>.
-Environment: <JDK, env vars, anything the overlay says>.
+Environment: <JDK, env vars, anything `docs/project.md` says>.
 Write your final report, in the shape of the skill, to <report path>, and end your final message with it.
 <note from a previous attempt, if any>
 ```
@@ -135,8 +135,8 @@ The review prompt:
 You are the reviewer of slice <S1> of the board <path>. Work in <review clone>, a read-only checkout at <commit>.
 Follow the skill zenwave-review-slice: <path>.
 Range: <base>..<commit>. Tasks of the slice were implemented by: <workers>. Judge the code, not their reports.
-Run the full suite once: <build.full from the overlay>.
-Standards to check: AGENTS.md, the project rules of the overlay, the conventions of the code next to each change.
+Run the full suite once: <build.full from `docs/project.md`>.
+Standards to check: AGENTS.md, the project rules of `docs/project.md`, the conventions of the code next to each change.
 Change nothing. Write your report, in the shape of the skill, to <report path>, and end your final message with it.
 <"Fix round: your previous report is <path>; verify each finding first", if it is one>
 ```
@@ -166,7 +166,7 @@ message says another. If every worker of a row is out, tell the person, schedule
     element. "Its first step is
     [getBookingTerms(unitId, startsAt)](.zenwave/work/integration/models/facilities.zdl#L84), and facilities returns
     [BookingTermsResult.municipalityId](.zenwave/work/integration/models/facilities.zdl#L41)". Models in another
-    repository are linked where the overlay says they are.
+    repository are linked where `docs/project.md` says they are.
   - Take the path and the line from the file now (`grep -n`), never from memory. Paths are relative to the folder where
     this session started. Never link a task's clone: it is deleted when the task lands.
 - Their findings while they test become tasks: add them to the slice they belong to, with `model:` lines, or write a

@@ -108,16 +108,16 @@ asks you for the rest. The tag `baseline/<iteration>-<n>` goes on the implementa
 that holds models, also the one with only the flow, its use cases or its event models, and is pushed, so "what was
 approved" is one name everywhere.
 
-### The overlay grows with the iteration
+### `docs/project.md` grows with the iteration
 
-`docs/zenwave-sdd-overlay.md` is written once, at install, and some of what the AFK loop needs does not exist yet:
+`docs/project.md` is written once, at install, and some of what the AFK loop needs does not exist yet:
 where the test data and its scenario matrix are, the fixed test "now" the tests read through a `Clock`, and how long the
 full suite takes (it can only be measured once generated tests run; with Testcontainers it is minutes, which is why
 workers run only their focused tests). The template marks those facts `<after generation: ...>` and
 `<after test data: ...>`. `zenwave-test-data` and `zenwave-test-scenarios` fill the row that points at the data;
 `zenwave-gate-check` checks the three facts and the known failing tests, and prints the line to add when one is missing.
-The overlay holds pointers and commands, one line per fact; the content itself stays where it was written, so it can
-never contradict it. With the overlay complete, starting the orchestrator takes no briefing: "run the AFK loop for
+`docs/project.md` holds pointers and commands, one line per fact; the content itself stays where it was written, so it can
+never contradict it. With `docs/project.md` complete, starting the orchestrator takes no briefing: "run the AFK loop for
 `<iteration>`".
 
 ## 3. The AFK loop
@@ -222,7 +222,7 @@ Build times grow with the project: running integration tests per task would leav
 
 ## 5. Deployment shapes
 
-Choose before writing ZDL; record it in the overlay.
+Choose before writing ZDL; record it in `docs/project.md`.
 
 | | Microservices (Kafka + AsyncAPI) | Modulith |
 |---|---|---|
@@ -253,7 +253,7 @@ a forced one (`-f`) replaces them. Either way, take only what the change adds. B
 a clean tree, regenerate and keep the hunks you need with `git diff`; for many, regenerate with `-f` and roll back
 what you don't want. Or let `zenwave-regenerate` do it in a scratch worktree: it sorts every file, merges the new
 methods, stubs what has no implementation yet, runs the suite and leaves the diff for you to commit. Keep the files
-your project changed on purpose (generated files you fixed or removed) in the overlay's protected list.
+your project changed on purpose (generated files you fixed or removed) in `docs/project.md`'s protected list.
 
 ## 7. Linting the models
 

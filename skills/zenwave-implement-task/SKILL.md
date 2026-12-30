@@ -21,7 +21,7 @@ changes in the working tree.
 ## 1. Read
 
 1. The task line and its fields in `docs/tasks.md`, and its slice's `path:`.
-2. `AGENTS.md` and the project overlay (`docs/zenwave-sdd-overlay.md`): commands, JDK, shape, conventions.
+2. `AGENTS.md` and `docs/project.md`: commands, JDK, shape, conventions.
 3. Every `model:` line, with enough of the file around it to understand it; the `adr:` records; `GLOSSARY.md` for
    the names.
 4. The `test data:` fixtures.

@@ -16,7 +16,7 @@ change in this session; otherwise it lists the change for them. Never in the AFK
 
 ## 1. Inputs
 
-From the project overlay (`docs/zenwave-sdd-overlay.md`) or the repository: the ZFL flows, the event models
+From `docs/project.md` or the repository: the ZFL flows, the event models
 ([event-models.md](references/event-models.md)), the ZDL of each bounded context, the API contracts, the use cases (`use-cases/`), `GLOSSARY.md`, `docs/adr/`, `docs/domain.md`,
 `docs/scope.md` (what is left out on purpose is not a finding), and the open questions in `docs/questions/`. What to
 challenge: the iteration (`docs/iterations/<id>/`) or the models the person names, or all.
