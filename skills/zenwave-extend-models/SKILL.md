@@ -30,7 +30,7 @@ does not change the new ZFL flow, nor any existing one: a gap in the flow goes b
 ## 1. Inputs
 
 The person points at the new flow, its ZFL or its event model, or at the iteration that holds it
-(`docs/iterations/<id>/`). From `docs/project.md`, or from the person, you need:
+(`docs/iterations/<id>/`). From `docs/project.md` (its `spec` block lists the models), or from the person, you need:
 
 | What | Why |
 |---|---|
@@ -45,7 +45,7 @@ The person points at the new flow, its ZFL or its event model, or at the iterati
 
 If a path does not resolve, ask. Do not guess where the models are.
 
-Run the lint on the existing ZDL and ZFL first ([lint.md](references/zenwave-languages/lint.md)) to know the starting point:
+Run the lint on the existing ZDL and ZFL first (`bash .zenwave/bin/lint-zdl.sh --strict` for all those of the `spec` block; [lint.md](references/zenwave-languages/lint.md)) to know the starting point:
 do not mix new findings with old ones.
 
 ## 2. What the flow asks of each context
@@ -107,6 +107,7 @@ Wait for the person's go on the whole list.
 - Fill in the `Model` link of the use case the flow serves, and fix the links to any element you renamed
   ([use-case-format.md](references/use-case-format.md)). Its goal and ends are the person's: report a mismatch, do not
   edit them.
+- Add to the `spec` block of `docs/project.md` the files of the new flow that it does not list.
 - Add to `GLOSSARY.md` the new identifiers; to `docs/domain.md` the new flow, if it is not there.
 
 ## 5. Check

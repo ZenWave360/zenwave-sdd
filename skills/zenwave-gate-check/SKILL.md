@@ -18,8 +18,8 @@ wrong and how to fix it, or 👤 for what only the person can confirm.
 
 ### Models
 
-1. **Lint is clean** for every ZDL of the iteration and its ZFL, if there is one: `bash .zenwave/bin/lint-zdl.sh --strict <files>`.
-   No errors; list the warnings. Those of the model checker (`zfl.explore.*`) do not fail the item: list them with what
+1. **Lint is clean** for every ZDL of the iteration and its ZFL, if there is one: `bash .zenwave/bin/lint-zdl.sh --strict`,
+   which takes the files of the `spec` block of `docs/project.md`; without a block, name them. No errors, `spec.*` included; list the warnings. Those of the model checker (`zfl.explore.*`) do not fail the item: list them with what
    was decided about each, or as 👤 when you find no decision.
 2. **The models agree**: every command, event and view of the event models exists in its ZDL. With a ZFL: every
    `@zdl(...)` path resolves, its commands and events exist, every `@compensates(x)` names a command.

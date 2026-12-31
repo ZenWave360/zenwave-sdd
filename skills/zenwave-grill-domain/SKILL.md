@@ -173,7 +173,10 @@ comments beside it. When the grilling did not give the words, ask for them; neve
 
 **Then link the use cases.** Fill in the `Model` of each one, to its flow or straight to its ZDL element.
 
-**Lint** every ZDL ([lint.md](references/zenwave-languages/lint.md)) and fix the errors and the `--strict` warnings
+**Then list the files** in the `spec` block of `docs/project.md`, when the project has that file: use cases, event models, ZFL,
+ZDL and API contracts, with the place of those of another repository.
+
+**Lint**, with `bash .zenwave/bin/lint-zdl.sh --strict` for all the files of the block, or naming them. Every ZDL ([lint.md](references/zenwave-languages/lint.md)): fix the errors and the `--strict` warnings
 until it is clean. Then lint every ZFL: fix the errors, and take each warning of the model checker (`zfl.explore.*`) to the
 person, with the steps that lead to it. Then lint the event models: fix the wrong names, and take each warning to the
 person. If the lint cannot run (no `jbang zw` with the `Lint` plugin), say so: the models are not

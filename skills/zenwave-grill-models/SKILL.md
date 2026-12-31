@@ -28,7 +28,7 @@ project's shape (microservices or modulith), and the grammars as the last word o
 ## 2. Deterministic checks first
 
 ```bash
-bash .zenwave/bin/lint-zdl.sh --strict <zdl, zfl and event model files>
+bash .zenwave/bin/lint-zdl.sh --strict      # the files of the spec block of docs/project.md; without a block, name them
 ```
 
 Lint errors and `zdl.data-lineage` warnings go to the top of the list. Then the identities: every `@zdl(...)` path

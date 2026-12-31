@@ -117,10 +117,12 @@ a step of the person, and nothing comes out of it. So the `evt` and the `rmo` bo
 ## The check
 
 ```bash
-bash .zenwave/bin/lint-zdl.sh <file.md|file.mmd|dir>...
+bash .zenwave/bin/lint-zdl.sh                               # all the files of the spec block of docs/project.md
+bash .zenwave/bin/lint-zdl.sh <file.md|file.mmd|dir>...     # only these
 ```
 
-It needs ZenWave SDK 2.12.0, and reads the ZDL and ZFL files under the folder where it runs. When they are somewhere
+Without files, each event model of the block is checked against the ZDLs and ZFLs of the block (ZenWave SDK 2.13.0): use it when
+the project has one. With files (2.12.0), it reads the ZDL and ZFL files under the folder where it runs. When they are somewhere
 else: `... -- zdlFiles=<folder>,<folder> zflFiles=<folder>`.
 
 - **Errors**: the event model and the ZDL say different things. `em.module-missing`, `em.command-missing`,

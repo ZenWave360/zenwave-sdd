@@ -162,3 +162,9 @@ Install: Claude Code plugin; `npx skills add ZenWave360/zenwave-sdd` for Codex a
   say (aggregates, states, rules, errors) is asked, never filled in. It runs only by hand, like the others of D33.
   It also reads the Mermaid class and state diagrams beside them: classes give the data, and arrows are joined with commands in a table
   that the person sees. What is not joined is a question, and the rest of the lifecycle is written.
+
+## Update (2026-12-31): the spec block
+
+- D39. The files of the spec are in the `spec` block of `docs/project.md`, and not in its table. `lint-zdl.sh` without files checks them
+  all in one run (zenwave-sdk 2.13.0); an older SDK ignores the option and reports nothing wrong, so the script fails. With `--strict`
+  only the warnings of a ZDL fail, as with files (D35, D37).

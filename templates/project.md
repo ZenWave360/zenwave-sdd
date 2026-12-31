@@ -1,3 +1,14 @@
+---
+spec:
+  - from: ["../<models repository>", "https://raw.githubusercontent.com/<org>/<models repository>/main"]
+    useCases: [use-cases/<name>.md]
+    eventModels: [eventmodeling/<person>-<task>.md]
+    zfl: business-flows/<flow>.zfl
+    zdl: [<context>-domain-model.zdl]
+    openapi: [<context>-openapi.yml]
+    asyncapi: [<context>-asyncapi.yml]
+---
+
 # <Project>
 
 What every zenwave-sdd skill and agent needs to know about this project: where the models are, its shape, its
@@ -12,17 +23,23 @@ it points at.
 
 ## Where things are
 
-Paths are relative to this repository's root. Models in sibling repositories are fine (`../<repo>/...`): say which
-repositories must be cloned next to this one.
+**The files of the spec are in the `spec` block at the top of this file**, and only there: the editor, the linter and the
+agents read it. Each entry is a place, `from`, with its files by kind. Leave out the kinds the project does not have.
+
+- The places of `from` are tried in order for each file, and the first that has it wins: a folder, from this repository's
+  root, or an address. With the models' repository cloned next to this one its files are used; without it, the ones of the
+  address, which are only to read.
+- Files in this repository go in an entry without `from`, and may use `*`: `zdl: docs/models/*.zdl`. An entry with an
+  address names each file.
+- The address is at `main` for the current spec. An implementation that stays at an old version lists only addresses, with
+  the tag, and no folder.
+- A ZDL of the block goes before the copy with the same `id` that the `@zdl(...)` of a flow names.
+
+Everything else is in this table, with paths from this repository's root:
 
 | What | Path |
 |---|---|
-| Use cases | `<path>/use-cases/*.md` |
 | Iterations: goal, use cases, verification contract | `docs/iterations/<id>/` |
-| Event models | `<path>/eventmodeling/*.md` |
-| Business flows (ZFL) | `<path>/*.zfl` |
-| Domain models (ZDL), one per bounded context | `<path>/*.zdl` |
-| API contracts | `<path>/*openapi*.yml`, `<path>/*asyncapi*.yml` |
 | Glossary and ADRs | `GLOSSARY.md`, `docs/adr/` (or where the models' repository keeps them) |
 | Domain summary | `docs/domain.md` |
 | Board of the iteration in progress | `docs/tasks.md` (archived boards in `docs/tasks/`) |
@@ -42,8 +59,6 @@ repositories must be cloned next to this one.
 - the staleness check, which must print nothing when the packaged copy matches the working copy (the generated code
   reflects the packaged one): `for f in <zdl dir>/*.zdl; do diff -q "$f" "target/models/$(basename "$f")"; done`;
 - the command that repackages them.
-
-**If the ZFL's `@zdl(...)` paths don't match where the ZDLs are here**, a table from each `@zdl` path to its file.
 
 ## Shape
 
@@ -69,8 +84,8 @@ export JAVA_HOME=<jdk>
 # full suite with integration tests and containers (once per slice review)
 # <after generation: full suite takes about N minutes, needs Docker / Testcontainers / ...>
 ./mvnw -q verify
-# lint the models
-bash .zenwave/bin/lint-zdl.sh --strict <zdl and zfl files>
+# lint the models of the spec block (ZenWave SDK 2.13.0 or newer)
+bash .zenwave/bin/lint-zdl.sh --strict
 # export the Hibernate DDL (JPA)
 bash .claude/skills/zenwave-test-data/scripts/export-ddl.sh
 ```

@@ -263,8 +263,9 @@ targets, lifecycle states, and with `--strict` data lineage and mixed bindings. 
 failed. With zenwave-sdk 2.12.0+ it takes ZFL files too: it checks the flow, then against its ZDLs, and runs a model
 checker that explores every order of events and timers. Those findings are warnings that never fail the run: each one
 comes with the steps that lead to it, for you to decide. It also takes event models (Mermaid `eventmodeling` diagrams, in
-Markdown or alone), and checks them against the ZDL and the ZFL: see [event-models.md](templates/event-models.md). The skills call it through `.zenwave/bin/lint-zdl.sh` (installed by `install.sh`), which writes
-`target/zdl-lint/<name>.json`; how to read the report is in `templates/zenwave-languages/lint.md`.
+Markdown or alone), and checks them against the ZDL and the ZFL: see [event-models.md](templates/event-models.md). The skills call it through `.zenwave/bin/lint-zdl.sh` (installed by `install.sh`). Without files it checks, in one run, all
+those of the `spec` block of `docs/project.md`, also the ones of other repositories (zenwave-sdk 2.13.0+), and writes
+`target/zdl-lint/project.json`; with files, one run for each and `target/zdl-lint/<name>.json`; how to read the report is in `templates/zenwave-languages/lint.md`.
 
 ### The modeling rules
 

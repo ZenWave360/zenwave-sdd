@@ -62,8 +62,8 @@ check). It creates, only if missing, `docs/project.md`, `.zenwave/routing.md`, `
 
 **1.2 Fill in `docs/project.md`** and look at the routing if you plan to use a multi-agent/multi-model setup
 
-- [`docs/project.md`](templates/project.md): where the models are (in this repository, a sibling
-  one, or a packaged jar), the shape (microservices or modulith), and the commands to compile, run the focused tests,
+- [`docs/project.md`](templates/project.md): where the models are (its `spec` block lists them, in this
+  repository, a sibling one or an address; or a packaged jar), the shape (microservices or modulith), and the commands to compile, run the focused tests,
   run the full suite and lint the models. Every skill reads it first and stops if it is incomplete. The lines marked
   `<after generation: ...>` and `<after test data: ...>` are the exception: they are facts that do not exist yet (where
   the test data is, how long the full suite takes). The skills fill them in as the iteration goes, and the gate check
@@ -304,6 +304,13 @@ once more against the models, archives the board to `docs/tasks/`, and tells you
 git merge --no-ff -S afk/<flow>
 ```
 
+When you tag a version of the code, add a row to a table in the README of its repository, with the tags of the specs it was
+built from. The spec moves on at `main`, and the row says which one this code follows:
+
+| Code | Models and contracts | APIs it consumes | Flow | Event models |
+|---|---|---|---|---|
+| `v1.0.0` | `orders-api` `release/service-all/v0.2.0` | `payments-api` `release/service-all/v0.1.0` | `orders-domain` `baseline/place-order-1` | none |
+
 Delete the brief or PRD the models came from, if it is still around: the models are the spec now, and an outdated
 requirement only misleads the next agent. First check that nothing is only there: what the models do not say belongs in
 the scope, a question or the backlog. Next flow: back to 2.1, or 2.2 if the project now has code.
@@ -341,7 +348,7 @@ change what you approve, so an agent never starts one by itself. The others are 
 |---|---|
 | `use-cases/` | what each actor wants to achieve, and how it can end; in the models' repository, beside the flows |
 | `GLOSSARY.md`, `docs/adr/`, `docs/domain.md` | the language, the decisions, the domain summary |
-| `docs/project.md` | where the models and the test data are, the shape, the commands, how long the full suite takes |
+| `docs/project.md` | the files of the spec, in the block at its top; where the test data is, the shape, the commands, how long the full suite takes |
 | `docs/iterations/<id>/` | the use cases of each iteration, its verification contract and the map of its checks |
 | `docs/tasks.md`, `docs/tasks/` | the board of the iteration in progress, and the archived ones |
 | `docs/questions/` | what nobody has decided, model gaps included; once you decide, the answer goes to the spec or an ADR and the question is deleted |

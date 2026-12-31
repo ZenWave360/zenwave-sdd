@@ -83,6 +83,8 @@ done
 # Templates, only when missing.
 copy_new() { [[ -e "$2" ]] && return; mkdir -p "$(dirname "$2")"; cp "$1" "$2"; track "$2"; note "created $2: fill it in"; }
 copy_new "$SRC/templates/project.md" docs/project.md
+awk '{ sub(/\r$/, "") } NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit }
+     /^spec[[:space:]]*:/ { found = 1; exit } END { exit !found }' docs/project.md || note "docs/project.md has no spec block: add it at the top, from $SRC/templates/project.md, and remove the rows of its table that repeat it"
 copy_new "$SRC/templates/scope.md" docs/scope.md
 copy_new "$SRC/templates/backlog.md" docs/backlog.md
 copy_new "$SRC/templates/routing.md" .zenwave/routing.md

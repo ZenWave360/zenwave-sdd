@@ -51,7 +51,7 @@ An invocation can carry them, in any form the person likes:
     test data: src/test/resources
 ```
 
-What is not given and not in `docs/project.md`, look for in the conventional places; what you still cannot find, ask. Do
+What is not given and not in `docs/project.md` (the models are in its `spec` block), look for in the conventional places; what you still cannot find, ask. Do
 not guess a location, and do not plan from a subset of the inputs: say which ones are missing and stop. No contract, or no
 checks yet: the steps before this one are `zenwave-verification-contract` and `zenwave-executable-contract`.
 
@@ -65,7 +65,7 @@ regeneration left out (its report, or `.zenwave/handoff/<iteration>/`) is a task
 Lint every ZDL and ZFL on the paths:
 
 ```bash
-bash .zenwave/bin/lint-zdl.sh --strict <zdl and zfl files>
+bash .zenwave/bin/lint-zdl.sh --strict      # the files of the spec block of docs/project.md; without a block, name them
 ```
 
 Lint errors, and `zdl.data-lineage` warnings, are model gaps. A warning of the model checker (`zfl.explore.*`) that

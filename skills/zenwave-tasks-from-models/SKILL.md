@@ -49,14 +49,14 @@ An invocation can carry them, in any form the person likes:
     test data: src/test/resources
 ```
 
-What is not given and not in `docs/project.md`, look for in the conventional places; what you still cannot find, ask. Do
+What is not given and not in `docs/project.md` (the models are in its `spec` block), look for in the conventional places; what you still cannot find, ask. Do
 not guess a location, and do not plan from a subset of the inputs: say which ones are missing and stop. No contract, or no
 checks yet: the steps before this one are `zenwave-verification-contract` and `zenwave-executable-contract`.
 
 If the stack is not decided, the first questions are for the person: language, framework, persistence, how contexts
 talk (in-process, broker), how tests run. Record the answers that qualify as ADRs.
 
-Lint the models first (`bash .zenwave/bin/lint-zdl.sh --strict <zdl and zfl files>`) and check the identities between models, as in
+Lint the models first (`bash .zenwave/bin/lint-zdl.sh --strict`; without a `spec` block in `docs/project.md`, name the files) and check the identities between models, as in
 `zenwave-grill-models`. Model problems are questions, not tasks. If the folder you were given holds some code after
 all, use `zenwave-tasks-from-code-and-models`.
 

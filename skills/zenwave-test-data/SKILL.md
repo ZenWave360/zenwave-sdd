@@ -42,7 +42,7 @@ Work from three inputs, each authoritative for one thing:
 | **JPA entity classes** (`src/main/**/domain/*.kt|java`) | JSON property names for the fixture files and for the contents of `jsonb` columns (Jackson uses property names, not `@Column` names) |
 | **ZDL + ZFL** | how records chain across bounded contexts (shared business keys such as `orderId`, `sku`, `customerId`), and which lifecycle states are consistent with each other at a given point of the flow |
 
-Find the ZDL and ZFL files through `docs/project.md`;
+Find the ZDL and ZFL files through the `spec` block of `docs/project.md`;
 they are often in other repos or in a packaged jar. If `docs/project.md` is missing or its
 paths don't resolve, ask. Don't guess.
 

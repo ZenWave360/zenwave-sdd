@@ -2,7 +2,9 @@
 
 This project is designed with ZenWave models and built with the zenwave-sdd skills, in two loops per iteration: a
 group of use cases, in `docs/iterations/<id>/`.
-Where the models and the test data are, the shape of the project and its commands: [docs/project.md](docs/project.md).
+Where the test data is, the shape of the project and its commands: [docs/project.md](docs/project.md). The `spec` block at its
+top lists the use cases, event models, ZFL, ZDL and API contracts, also those of other repositories. For each file, use the
+first place of `from` that has it; what comes from an address is only to read.
 
 - The models are the spec: the ZDL models say what exists, the event models what a person sees, asks for and sees next, and
   the ZFL flows when and why, for the processes the system coordinates. Use the terms of `GLOSSARY.md`.

@@ -170,7 +170,7 @@ has that folder.
 
 Show first one table for each module, and the one of the arrows for each aggregate with states: aggregate, commands, queries, events, and for each row whether it is written or
 decided. Wait for the person's go. Then write one ZDL per module, following modeling-rules.md in the project's shape only,
-where `docs/project.md` says the models are; without it, ask.
+where `docs/project.md` says the models are (its `spec` block); without it, ask. Add each new ZDL to the block, if no `*` covers it.
 
 A command returns its aggregate, as in the examples of the languages, unless the person says otherwise; one with `@transition` in a
 service of several aggregates has to, since that says which one changes. A query returns the entity when it has all that the view
@@ -187,7 +187,7 @@ needs to call, and the command behind an event that is drawn and that no command
 
 1. Lint every ZDL and fix the errors and the `--strict` warnings. A `@listener` to a module without a ZDL gives
    `zdl.reference-unresolved`: leave it, and report it.
-2. Lint the event models again, against the new ZDLs: no `em.*` error is left, except those that a `TODO(question)` explains.
+2. Lint the event models again, against the new ZDLs (`bash .zenwave/bin/lint-zdl.sh`, with no files, for those of the `spec` block): no `em.*` error is left, except those that a `TODO(question)` explains.
    List them. Never write a trigger or an event only to silence one. `nav.destination-conflict` says that the
    ZDL leads to another screen than the event model, and gives the text that corrects it. Show the person both ways, and
    apply the one they choose: the event model is not always the one that is right.
