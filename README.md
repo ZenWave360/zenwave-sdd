@@ -324,6 +324,7 @@ change what you approve, so an agent never starts one by itself. The others are 
 | ✋ [zenwave-models-from-events](skills/zenwave-models-from-events/SKILL.md) | HITL | the event models came first: derives a ZDL for each module that has none, and asks for what an event model does not say. It reads the Mermaid class and state diagrams beside them too |
 | ✋ [zenwave-extend-models](skills/zenwave-extend-models/SKILL.md) | HITL | existing project: takes a new flow, a ZFL or an event model, and adds to each existing ZDL what the flow needs, change list first |
 | ✋ [zenwave-grill-models](skills/zenwave-grill-models/SKILL.md) | HITL | challenge the models; resolve open questions |
+| [zenwave-spec-tour](skills/zenwave-spec-tour/SKILL.md) | HITL | a use case told slide by slide over the navigation map, for a stakeholder and for an architect, with the doubts the spec leaves open; seen in VS Code |
 | ✋ [zenwave-verification-contract](skills/zenwave-verification-contract/SKILL.md) | HITL | what must be demonstrated before release: guarantees, evidence, defects to detect |
 | ✋ [zenwave-regenerate](skills/zenwave-regenerate/SKILL.md) | HITL | after a model change on existing code: regenerate in a scratch worktree, merge only what the change adds, stub the rest |
 | ✋ [zenwave-test-data](skills/zenwave-test-data/SKILL.md) | HITL | one consistent example per entity, `data.sql` and JSON |
