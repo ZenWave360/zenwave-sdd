@@ -121,7 +121,7 @@ bash .zenwave/bin/lint-zdl.sh                               # all the files of t
 bash .zenwave/bin/lint-zdl.sh <file.md|file.mmd|dir>...     # only these
 ```
 
-Without files, each event model of the block is checked against the ZDLs and ZFLs of the block (ZenWave SDK 2.13.0): use it when
+Without files, each event model of the block is checked against the ZDLs and ZFLs of the block (ZenWave SDK 2.12.1): use it when
 the project has one. With files (2.12.0), it reads the ZDL and ZFL files under the folder where it runs. When they are somewhere
 else: `... -- zdlFiles=<folder>,<folder> zflFiles=<folder>`.
 

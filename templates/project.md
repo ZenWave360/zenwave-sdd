@@ -84,7 +84,7 @@ export JAVA_HOME=<jdk>
 # full suite with integration tests and containers (once per slice review)
 # <after generation: full suite takes about N minutes, needs Docker / Testcontainers / ...>
 ./mvnw -q verify
-# lint the models of the spec block (ZenWave SDK 2.13.0 or newer)
+# lint the models of the spec block (ZenWave SDK 2.12.1 or newer)
 bash .zenwave/bin/lint-zdl.sh --strict
 # export the Hibernate DDL (JPA)
 bash .claude/skills/zenwave-test-data/scripts/export-ddl.sh

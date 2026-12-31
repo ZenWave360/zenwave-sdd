@@ -166,5 +166,5 @@ Install: Claude Code plugin; `npx skills add ZenWave360/zenwave-sdd` for Codex a
 ## Update (2026-12-31): the spec block
 
 - D39. The files of the spec are in the `spec` block of `docs/project.md`, and not in its table. `lint-zdl.sh` without files checks them
-  all in one run (zenwave-sdk 2.13.0); an older SDK ignores the option and reports nothing wrong, so the script fails. With `--strict`
+  all in one run (zenwave-sdk 2.12.1); an older SDK ignores the option and reports nothing wrong, so the script fails. With `--strict`
   only the warnings of a ZDL fail, as with files (D35, D37).

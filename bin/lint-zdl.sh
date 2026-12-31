@@ -6,7 +6,7 @@
 #   lint-zdl.sh [--strict] [--out <dir>] [-- <extra Lint options>]
 #   lint-zdl.sh [--strict] [--out <dir>] <file.zdl|file.zfl|event model|dir>... [-- <extra Lint options>]
 #     no files   every file of the `spec` block at the top of docs/project.md, also those of other repositories, each
-#                from the first place of `from` that has it. The report names the files used. Needs ZenWave SDK 2.13.0
+#                from the first place of `from` that has it. The report names the files used. Needs ZenWave SDK 2.12.1
 #     --strict   ZDL warnings (data lineage, mixed event binding) also fail the run. Those of a ZFL or an event
 #                model never do: they are questions for the person
 #     --out      report directory (default: target/zdl-lint)
@@ -86,9 +86,9 @@ for f in "${FILES[@]}"; do
   # jbang itself exits 1, with no report, when it cannot resolve the SDK: that is a tooling failure, not findings.
   (( code == 1 )) && [[ ! -s "$report" ]] && code=2
   if $project && (( code < 2 )); then
-    # An SDK older than 2.13.0 ignores projectFile and reports nothing wrong, with no `project` in the report.
+    # An SDK older than 2.12.1 ignores projectFile and reports nothing wrong, with no `project` in the report.
     if ! grep -q '"project" : ' "$report"; then
-      echo "the files of $PROJECT were not checked: it needs ZenWave SDK 2.13.0 or newer" >>"$errlog"; code=2
+      echo "the files of $PROJECT were not checked: it needs ZenWave SDK 2.12.1 or newer" >>"$errlog"; code=2
     # The strict of the plugin would also fail on the warnings of flows and event models: only those of a ZDL count.
     elif $STRICT && (( code == 0 )) && awk -F'"' '$2 == "severity" { s = tolower($4) }
            $2 == "ruleId" && s == "warning" && $4 ~ /^zdl\./ { n = 1 } END { exit !n }' "$report"; then
