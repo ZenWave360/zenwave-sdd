@@ -13,6 +13,9 @@ forgotten, and gives them the commands to tag the baseline. It changes nothing: 
 
 ## Checklist
 
+The paths of iterations, glossary and ADRs in this skill, and of the board, are the defaults. Where the `spec` block of
+`docs/project.md` has `iterations`, `glossary` or `adrs`, what it says goes instead.
+
 Run every item, even after a failure, and report all of them. Each one is ✅ with its evidence, ❌ with what is
 wrong and how to fix it, or 👤 for what only the person can confirm.
 
@@ -62,7 +65,7 @@ wrong and how to fix it, or 👤 for what only the person can confirm.
 
 ### Board
 
-14. **Parses as a DAG**: `bash .zenwave/bin/check-board.sh docs/tasks.md` passes (format, unique ids, blockers exist, no cycles, no task blocked by a
+14. **Parses as a DAG**: `bash .zenwave/bin/check-board.sh` passes (format, unique ids, blockers exist, no cycles, no task blocked by a
     later slice, every outcome of the iteration in a slice, every guarantee proved by exactly one).
 15. **Points at real lines**: every `model:` reference names a file that exists and lines within it.
 16. **Has a tracer bullet**: S1 ends at the good outcome of the first use case and crosses every context of its path.

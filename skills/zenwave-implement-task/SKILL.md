@@ -20,6 +20,9 @@ changes in the working tree.
 
 ## 1. Read
 
+The paths of iterations, glossary and ADRs in this skill, and of the board, are the defaults. Where the `spec` block of
+`docs/project.md` has `iterations`, `glossary` or `adrs`, what it says goes instead.
+
 1. The task line and its fields in `docs/tasks.md`, and its slice's `path:`.
 2. `AGENTS.md` and `docs/project.md`: commands, JDK, shape, conventions.
 3. Every `model:` line, with enough of the file around it to understand it; the `adr:` records; `GLOSSARY.md` for

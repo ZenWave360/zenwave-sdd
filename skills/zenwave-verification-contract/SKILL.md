@@ -19,6 +19,9 @@ models or the use cases on its own.
 
 ## 1. Inputs
 
+The paths of iterations, glossary and ADRs in this skill, and of the board, are the defaults. Where the `spec` block of
+`docs/project.md` has `iterations`, `glossary` or `adrs`, what it says goes instead.
+
 The person names the iteration ([iteration-format.md](references/iteration-format.md)). If it has no `iteration.md`, ask
 which use cases are in and write it. Then read, from `docs/project.md`'s paths: its use cases, their event models, ZDL and ZFL,
 the ADRs, `docs/scope.md`, `docs/questions/`, and the contracts of earlier iterations.

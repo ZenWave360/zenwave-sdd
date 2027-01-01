@@ -10,7 +10,8 @@ the failing focused test first, then the code, run only the focused tests, and f
 describes.
 
 Your prompt gives you the task id, the working tree, and the report path. It may add a note from the orchestrator
-(what to fix from a previous attempt or a review): do that first.
+(what to fix from a previous attempt or a review): do that first. The prompt also says where the board is: it is not always
+`docs/tasks.md`.
 
 If the approved models cannot express the task, follow `zenwave-model-gap` and report the task as blocked.
 

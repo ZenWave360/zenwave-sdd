@@ -75,6 +75,20 @@ baseline ([format](templates/iteration-format.md)). It used to be the flow, but 
 person's path, told by an event model and a few commands. A use case always exists, always has outcomes, and whoever asked for it
 can tell whether it is met.
 
+The folders are a default, not a rule. The `spec` block of `docs/project.md` says where things are, and nothing about process: no
+tool requires iterations, an `Actor:` line, numbers in the file names or a given folder, and without them less is shown. In
+`iterations`, `board` is a path from the root of the repository, and `contract` and `report` are file names in the folder of each
+iteration. For example, a project that uses OpenSpec could say this (not tried on a real one):
+
+```yaml
+spec:
+  - useCases: openspec/specs/**/spec.md
+    iterations:
+      files: openspec/changes/*/proposal.md
+```
+
+The skills help in the loop with a person, with any AFK loop or with none. The orchestrator needs a board in a file.
+
 ### The two verification contracts
 
 The **verification contract** says in natural language what must be demonstrated, with what technique and what evidence. The

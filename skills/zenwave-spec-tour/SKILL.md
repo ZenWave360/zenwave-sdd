@@ -13,6 +13,9 @@ It has to be quick. One use case, a few minutes, no interview.
 
 ## 1. What to read
 
+The paths of iterations, glossary and ADRs in this skill, and of the board, are the defaults. Where the `spec` block of
+`docs/project.md` has `iterations`, `glossary` or `adrs`, what it says goes instead.
+
 `docs/project.md` first. Then only what belongs to this use case:
 
 - the use case, and the sequences of the event models that it links to or that send its commands;
@@ -33,7 +36,7 @@ The module is the name of the ZDL's bounded context, as the map shows it.
 
 ## 2. Write three files
 
-In `docs/iterations/<current>/tour/`, or in `docs/tour/` when it belongs to no iteration, with the name of the use case:
+In the folder `tour` beside the iteration, `docs/iterations/<current>/tour/`, or in `docs/tour/` when it belongs to no iteration, with the name of the use case:
 
 | File | Follow |
 | --- | --- |

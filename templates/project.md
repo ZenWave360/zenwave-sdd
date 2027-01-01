@@ -7,6 +7,10 @@ spec:
     zdl: [<context>-domain-model.zdl]
     openapi: [<context>-openapi.yml]
     asyncapi: [<context>-asyncapi.yml]
+  # Only when they are somewhere else than these defaults (ZenWave SDK 2.14.0 or newer):
+  # - iterations: docs/iterations/*/iteration.md
+  #   glossary: GLOSSARY.md
+  #   adrs: docs/adr/*.md
 ---
 
 # <Project>
@@ -29,20 +33,31 @@ agents read it. Each entry is a place, `from`, with its files by kind. Leave out
 - The places of `from` are tried in order for each file, and the first that has it wins: a folder, from this repository's
   root, or an address. With the models' repository cloned next to this one its files are used; without it, the ones of the
   address, which are only to read.
-- Files in this repository go in an entry without `from`, and may use `*`: `zdl: docs/models/*.zdl`. An entry with an
-  address names each file.
+- Files in this repository go in an entry without `from`, and may use `*`: `zdl: docs/models/*.zdl`, or `**` for any
+  number of folders: `useCases: docs/use-cases/**/*.md` (ZenWave SDK 2.14.0 or newer). An entry with an address names each file.
 - The address is at `main` for the current spec. An implementation that stays at an old version lists only addresses, with
   the tag, and no folder.
 - A ZDL of the block goes before the copy with the same `id` that the `@zdl(...)` of a flow names.
+- `iterations`, `glossary` and `adrs` have a default, so they are in the block only when they are somewhere else. The skills write
+  the defaults, and take the path of the block instead. `iterations` may be a group, with the file names of its contract and its
+  report, and the board:
+
+  ```yaml
+  iterations:
+    files: docs/releases/*/release.md
+    contract: contract.md          # a file name, in the folder of each iteration
+    report: report.md              # the same
+    board: planning/board.md       # a path from the root of this repository, or an address
+  ```
+
+  The agents need a board that is a file. With an address, only the skills of the loop with a person work.
 
 Everything else is in this table, with paths from this repository's root:
 
 | What | Path |
 |---|---|
-| Iterations: goal, use cases, verification contract | `docs/iterations/<id>/` |
-| Glossary and ADRs | `GLOSSARY.md`, `docs/adr/` (or where the models' repository keeps them) |
 | Domain summary | `docs/domain.md` |
-| Board of the iteration in progress | `docs/tasks.md` (archived boards in `docs/tasks/`) |
+| Archived boards | `docs/tasks/` |
 | Questions nobody has decided yet | `docs/questions/` |
 | Scope: what is left out on purpose | `docs/scope.md` |
 | Backlog: work no model asks for | `docs/backlog.md` |

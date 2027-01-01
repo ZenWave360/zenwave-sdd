@@ -28,6 +28,9 @@ Never in the AFK loop.
 
 ## 1. Read
 
+The paths of iterations, glossary and ADRs in this skill, and of the board, are the defaults. Where the `spec` block of
+`docs/project.md` has `iterations`, `glossary` or `adrs`, what it says goes instead.
+
 All the event models of the folder, their text included: what the person decides there, and what happens when it fails, is
 often in the prose. Also `GLOSSARY.md`, `docs/adr/`, `docs/scope.md`, `docs/domain.md` and the use cases, when they exist.
 

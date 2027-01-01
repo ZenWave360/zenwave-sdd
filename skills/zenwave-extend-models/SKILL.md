@@ -29,6 +29,9 @@ does not change the new ZFL flow, nor any existing one: a gap in the flow goes b
 
 ## 1. Inputs
 
+The paths of iterations, glossary and ADRs in this skill, and of the board, are the defaults. Where the `spec` block of
+`docs/project.md` has `iterations`, `glossary` or `adrs`, what it says goes instead.
+
 The person points at the new flow, its ZFL or its event model, or at the iteration that holds it
 (`docs/iterations/<id>/`). From `docs/project.md` (its `spec` block lists the models), or from the person, you need:
 

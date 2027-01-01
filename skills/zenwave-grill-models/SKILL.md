@@ -16,6 +16,9 @@ change in this session; otherwise it lists the change for them. Never in the AFK
 
 ## 1. Inputs
 
+The paths of iterations, glossary and ADRs in this skill, and of the board, are the defaults. Where the `spec` block of
+`docs/project.md` has `iterations`, `glossary` or `adrs`, what it says goes instead.
+
 From `docs/project.md` or the repository: the ZFL flows, the event models
 ([event-models.md](references/event-models.md)), the ZDL of each bounded context, the API contracts, the use cases (`use-cases/`), `GLOSSARY.md`, `docs/adr/`, `docs/domain.md`,
 `docs/scope.md` (what is left out on purpose is not a finding), and the open questions in `docs/questions/`. What to

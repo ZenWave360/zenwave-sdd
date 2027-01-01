@@ -1,5 +1,7 @@
 # Architecture decision records: `docs/adr/NNNN-<slug>.md`
 
+That is the default: the `adrs` key of the `spec` block of `docs/project.md` may name another folder.
+
 Sequential numbers (`0001-`, `0002-`…): scan `docs/adr/` for the highest and add one. Create the folder with the
 first ADR.
 

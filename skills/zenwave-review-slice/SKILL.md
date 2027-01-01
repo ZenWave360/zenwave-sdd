@@ -13,6 +13,9 @@ given.
 
 ## 1. Read
 
+The paths of iterations, glossary and ADRs in this skill, and of the board, are the defaults. Where the `spec` block of
+`docs/project.md` has `iterations`, `glossary` or `adrs`, what it says goes instead.
+
 - The slice in `docs/tasks.md`: its `path:`, its tasks and their `model:`, `test data:` and `adr:` fields.
 - The range to review: from the commit before the slice's first task to `HEAD` (you are given it, or take it from the
   `done:` fields). `git diff <base>..HEAD`, then the code around it.

@@ -23,6 +23,9 @@ You do not write product code. Workers do. You plan, hand out, check, merge, and
 
 ## Start
 
+0. The board is `docs/tasks.md`, the contract `verification-contract.md` and the report `assurance-report.md`, unless the
+   `iterations` of the `spec` block of `docs/project.md` has `board`, `contract` or `report`; the same with `glossary` and `adrs`.
+   Use those paths wherever this file writes the defaults. With an address in `board`, stop: say that you need a board in a file.
 1. Read `AGENTS.md`, `docs/project.md`, `docs/tasks.md`, `docs/questions/`,
    `docs/scope.md` (what is left out on purpose: no task builds it or prepares for it), `docs/backlog.md`,
    `.zenwave/routing.md` (who does what, and the commands for Codex and Grok), and the handoff folder of this flow,

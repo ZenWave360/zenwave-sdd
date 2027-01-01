@@ -3,11 +3,25 @@
 # ids, blockers that exist, no task blocked by a task of a later slice, and no cycles. Then the coverage of the iteration
 # it names: every outcome of its use cases is in a slice, and every guarantee of its contract is proved by exactly one.
 #
-#   check-board.sh [docs/tasks.md]
+#   check-board.sh [board]
+#     no board   the one of `iterations` in the spec block of docs/project.md, or docs/tasks.md
 #
 # Exit code: 0 valid (warnings are printed and do not fail), 1 errors. The format is in templates/board-format.md.
 set -u
-BOARD=${1:-docs/tasks.md}
+
+# A name of the `iterations` group of the spec block, on its own line or inside { }. Nothing when the block does not have it.
+of_block() {
+  [[ -f docs/project.md ]] || return 0
+  awk -v key="$1" '{ sub(/\r$/, "") } NR == 1 { if ($0 != "---") exit; next } $0 == "---" || $0 == "..." { exit }
+    { sub(/^[ \t]*#.*/, ""); sub(/[ \t]#.*/, "") }
+    match($0, "(^|[ \t{,])" key ":[ \t]*") {
+      value = substr($0, RSTART + RLENGTH); if ($0 ~ /\{/) sub(/[,}].*/, "", value)
+      gsub(/^["\047 \t]+|["\047 \t]+$/, "", value); if (value != "") { print value; exit }
+    }' docs/project.md
+}
+BOARD=${1:-$(of_block board)}; BOARD=${BOARD:-docs/tasks.md}
+case "$BOARD" in http://*|https://*) echo "the board is $BOARD: this check needs a file" >&2; exit 2 ;; esac
+CONTRACT=$(of_block contract); CONTRACT=${CONTRACT:-verification-contract.md}
 [[ -f "$BOARD" ]] || { echo "no board at $BOARD" >&2; exit 2; }
 
 errors=$(awk '
@@ -84,15 +98,15 @@ elif [[ -n "$iteration" ]]; then
   have=$(list outcomes | sort -u)
   while read -r o; do [[ -z "$o" ]] || has "$have" "$o" || gap "outcome $o: in no slice"; done <<< "$wanted"
   while read -r o; do [[ -z "$o" ]] || has "$wanted" "$o" || gap "outcomes: $o is not in the iteration"; done <<< "$have"
-  if [[ -f "$dir/verification-contract.md" ]]; then
-    guarantees=$(sed -n 's/^## \(G[0-9][0-9]*\) .*/\1/p' "$dir/verification-contract.md")
+  if [[ -f "$dir/$CONTRACT" ]]; then
+    guarantees=$(sed -n 's/^## \(G[0-9][0-9]*\) .*/\1/p' "$dir/$CONTRACT")
     proved=$(list proves)
     for g in $guarantees; do
       n=$(grep -cxF -- "$g" <<< "$proved")
       (( n == 1 )) || gap "guarantee $g: proved by $n slices, it must be one"
     done
     for g in $(sort -u <<< "$proved"); do has "$guarantees" "$g" || gap "proves: $g is not in the contract"; done
-  else echo "$dir/verification-contract.md: no verification contract (warning)"
+  else echo "$dir/$CONTRACT: no verification contract (warning)"
   fi
 fi
 (( rc == 0 )) && echo "board OK: $(grep -c '^- \[' "$BOARD") tasks in $(grep -c '^## S' "$BOARD") slices"

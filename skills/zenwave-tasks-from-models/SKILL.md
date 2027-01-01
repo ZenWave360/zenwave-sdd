@@ -20,8 +20,13 @@ Two modes:
 - Vertical slices, never layers. "All the entities", "the persistence layer", "the API" are not tasks. Each task
   crosses the layers it needs for one command, and a slice crosses the whole path.
 - Read-only for code: this skill writes `docs/tasks.md` and `docs/questions/`, nothing else.
+- The board is a file. With an address in `board` of the `spec` block, such as Jira or GitHub Issues, say so at the start and
+  stop: the format of the board needs a file, and the AFK loop too.
 
 ## 1. Inputs
+
+The paths of iterations, glossary and ADRs in this skill, and of the board, are the defaults. Where the `spec` block of
+`docs/project.md` has `iterations`, `glossary` or `adrs`, what it says goes instead.
 
 The person names the iteration ([iteration-format.md](references/iteration-format.md)) **and tells you where everything is**; what they do not say comes from
 `docs/project.md`, referenced from `AGENTS.md`. Needed:

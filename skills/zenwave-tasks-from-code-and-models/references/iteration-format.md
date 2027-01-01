@@ -18,6 +18,25 @@ running system is often one use case, or some outcomes of one.
 the branch `afk/<id>`, the tag `baseline/<id>-<n>`, the archived board `docs/tasks/<id>-<n>.md` and the handoff folder
 `.zenwave/handoff/<id>/`.
 
+## Where it is
+
+`docs/iterations/<id>/iteration.md` is the default. The `iterations` key of the `spec` block of `docs/project.md` says another
+place, and other names for the contract, the report and the board:
+
+```yaml
+spec:
+  - iterations:
+      files: docs/iterations/*/iteration.md
+      contract: verification-contract.md   # a file name, in the folder of each iteration
+      report: assurance-report.md          # the same
+      board: docs/tasks.md                 # a path from the root of the repository, or an address
+```
+
+- `<id>` is the name of the folder of the iteration, or the name of its file without `.md` when it shares the folder with others.
+- **Several iterations in one folder** (`docs/releases/*.md`) have no place for a contract, a report or an `evc.md` each: do not
+  write them there. Say it to the person, and propose a folder for each.
+- `board` is not like the other two: it is a path from the root of this repository, also when the iterations are in another one.
+
 ## `iteration.md`
 
 ```markdown

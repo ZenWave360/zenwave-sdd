@@ -1,5 +1,7 @@
 # Glossary: `GLOSSARY.md`
 
+That is the default: the `glossary` key of the `spec` block of `docs/project.md` may name another file.
+
 The ubiquitous language of the project, and the bridge between the words people use and the identifiers in the ZFL
 and ZDL. One file at the root of the repository that holds the models. Free of implementation details: not a spec,
 not a scratch pad.
