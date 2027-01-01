@@ -35,6 +35,18 @@ Write the focused test for the behavior of the task before the code: start from 
 command of the task, assert the outcome the ZFL names (state, timestamps, exactly one event). Then the other cases
 the task covers (other outcomes, invalid transition, not found, redelivery).
 
+Each rule in the `@rules(...)` of the command that the task covers has a test that breaks it and sees it refused. Above that
+test goes the rule it proves, one line for each ([format](references/generated-code.md#references-to-a-rule)):
+
+```kotlin
+// @ref docs/models/bookings-domain-model.zdl#rules.Booking.oneSlotPerBooking [tests]
+@Test
+fun `a booking with two slots is refused`() { ... }
+```
+
+Only on a test that fails when the rule is not enforced. A rule you cannot test goes in `NOT CHECKED`, never under a
+test that proves something else.
+
 Run it and see it fail for the right reason: the behavior is missing, not the test broken. If it passes before any
 code change, the task was already done or the test asserts nothing: say so in the report.
 
@@ -42,6 +54,9 @@ code change, the task was already done or the test asserts nothing: say so in th
 
 Fill the generated-once files following [patterns.md](references/patterns.md) and the code around them. Do what the
 model lines say and nothing beyond: no extra endpoints, fields or refactors.
+
+When a rule is enforced, delete its `// TODO: rule ...`. Keep the `@ref` line, with `[implements]`, beside the code that
+enforces it when that code does not say by itself which rule it is; else delete it too.
 
 While working, run only the focused tests (`tests:` of the task) and the compile. Never the whole unit suite, never
 the integration tests: the slice review runs those.
@@ -65,6 +80,7 @@ FILES: changed and new
 RED: the test that failed first, and why
 GREEN: the focused test command and its result
 MODEL: per model line, done or not
+RULES: per rule of the command, the test with its @ref, or why there is none
 CHOICES: where the model was silent and you chose (each one a candidate question for the person)
 BACKLOG: work no model asks for that you propose (the person decides; never edit docs/backlog.md), if any
 NOT CHECKED: what you could not run

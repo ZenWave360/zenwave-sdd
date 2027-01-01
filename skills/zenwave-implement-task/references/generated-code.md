@@ -48,6 +48,8 @@ A command implements its ZDL and ZFL lines when it has, as they apply:
 - **Persist**: `repository.save(...)`.
 - **Branch**: with `withEvents [A | B]` or ZFL `@outcome`, exactly one event, chosen by a real result. A called
   command with several ZFL `response`s returns a `<Command>Result` with an `outcome` and one field per response.
+- **Rules**: each rule of `@rules(...)` holds. With an SDK later than 2.12.1 the method has a
+  `// TODO: rule <name>: <text>` for each one, with its [reference](#references-to-a-rule); without them, read the ZDL.
 - **Call**: `@calls` / ZFL `call` implemented, and its result drives the branch. Generated code leaves a
   `// TODO: call ...` comment.
 - **Side effects** on another aggregate the ZFL narrative implies (reserving stock moves the inventory counters).
@@ -56,6 +58,20 @@ A command implements its ZDL and ZFL lines when it has, as they apply:
 - **External integration** (payment provider, carrier, e-mail): a port and a deterministic stub adapter.
 
 `TODO: may need to reload the entity` on a pure create is harmless unless the entity has relationships.
+
+## References to a rule
+
+A comment says which rule of a ZDL a piece of code is about:
+
+```
+// @ref docs/models/bookings-domain-model.zdl#rules.Booking.oneSlotPerBooking [tests]
+```
+
+- The path is the one of the ZDL from the root of the project, as `docs/project.md` has it.
+- The anchor is the path of the rule in the model: `rules.<Name>.<rule>` for a rule of `rules (<Name>) { ... }`, and
+  `rules.<rule>` for one of `rules { ... }`. `@rules(oneSlotPerBooking)` on a command may leave the `<Name>.` out; the anchor never does.
+- `[tests]` on the test that proves the rule, `[implements]` on the code that enforces it. Without either, as the SDK
+  writes it beside a `TODO`, nobody has done it yet.
 
 ## Flow wiring
 
@@ -101,7 +117,7 @@ Every ZFL `when <Event> do <command>` needs an inbound adapter that receives the
 ```bash
 mvn -DskipTests clean compile 2>&1 | tee target/compile.log
 grep -i "unmapped target" target/compile.log
-grep -rn "TODO CUSTOM_REQUIRED\|TODO: implement\|TODO: call" src/main
+grep -rn "TODO CUSTOM_REQUIRED\|TODO: implement\|TODO: call\|TODO: rule" src/main
 grep -rn "TODO: implement this test" src/test
 ```
 

@@ -42,6 +42,10 @@ fails, then passes when rerun once, is reported as flaky, never hidden.
   the branch, idempotent redelivery;
 - the events reach their listeners and the listeners call the right command with the right mapping;
 - the flow test for the slice's `end` outcome exists and proves it;
+- each rule in the `@rules(...)` of those commands has a test with its reference,
+  `// @ref <zdl>#rules.<Name>.<rule> [tests]` (`git grep -n '@ref .*#rules\.'`), and the test proves that rule: read it, and say how
+  it would fail without the rule. A rule without a test is FIX FIRST, and so is a reference on a test that proves something
+  else, or to a rule that is not in the ZDL. A `// TODO: rule` left in the path is a rule nobody did;
 - nothing out of scope: no field, endpoint, event or behavior the models don't declare, nothing
   `docs/scope.md` lists as "Out" or "Not now", and no hook or abstraction prepared for a "Not now";
 - tests that prove nothing: assertions recomputed the way the code computes them, mocks of the thing under test.
