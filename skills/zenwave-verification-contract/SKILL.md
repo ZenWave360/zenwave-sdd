@@ -26,7 +26,9 @@ The person names the iteration ([iteration-format.md](references/iteration-forma
 which use cases are in and write it. Then read, from `docs/project.md`'s paths: its use cases, their event models, ZDL and ZFL,
 the ADRs, `docs/scope.md`, `docs/questions/`, and the contracts of earlier iterations.
 
-An open question about the behavior of one of its use cases comes first: resolve it with `zenwave-grill-models`.
+An open question that stops it comes first: one whose `blocks:` is `all`, links one of its use cases, or is missing. Resolve it with
+`zenwave-grill-models`. One that the person narrowed to a task or to `nothing` does not stop the contract: write no guarantee that answers it, and
+say so to the person.
 
 ## 2. Find the candidates
 

@@ -43,7 +43,7 @@ The [README](README.md) is the step by step. This is the method behind it, and t
   backlog.
 - **What is left out is written too.** `docs/scope.md` says what the product does not do, on purpose: "Out" is not
   built; "Not now" is not built, nor designed around. What is in neither the models nor the scope is a gap, and a gap
-  is a question in `docs/questions/`, never a guess. Work no model asks for (upgrade a library, apply an outbox) goes in
+  is a question in `docs/questions/`, never a guess; its `blocks:` says what waits for the answer. Work no model asks for (upgrade a library, apply an outbox) goes in
   `docs/backlog.md`: only you change it, agents propose items in their reports, and an item goes to the board when you
   pick it.
 - **Review by a different model.** Never review code with the model that wrote it, and review per slice, not per task.
@@ -222,9 +222,10 @@ SSH or GPG subkey without passphrase, a distinct identity, revocable) instead.
 
 ### Exit
 
-Every task `[x]` or `[!]`, every slice reviewed `[x]`, the full suite green, no open question of the flow; and the check mode of
+Every task `[x]` or `[!]`, every slice reviewed `[x]`, the full suite green, no open question that stops a task or a use case of the flow; and the check mode of
 the tasks skill finds nothing missing between the models and the code. The orchestrator archives the board to
-`docs/tasks/<flow>-<baseline>.md` and reports. Blocked tasks or open questions mean it is not done: they wait for you.
+`docs/tasks/<flow>-<baseline>.md` and reports. Blocked tasks or open questions mean it is not done: they wait for you. To close without
+deciding a question, change its `blocks:` from the task to the use case, or to `nothing`; only you do it. A board is not archived while a question names one of its tasks.
 
 ## 4. Tests: two levels
 

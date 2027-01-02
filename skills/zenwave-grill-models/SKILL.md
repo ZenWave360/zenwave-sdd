@@ -119,11 +119,17 @@ end. Only the person changes that file.
 
 ## 5. Resolving a question
 
+When you start on an iteration, look first at the questions that stop nobody (`blocks: nothing`) and touch its models or its
+use cases. For each one the person decides it, moves it to "Not now" of `docs/scope.md`, or leaves it.
+
 For an open `docs/questions/Q-<nn>.md` (from the board or the AFK loop): read it, check its evidence against the
 models, grill the person on its options and anything they touch, and when they decide, write the answer where it
 belongs (the models, a use case, the glossary, `docs/scope.md`, or an ADR when the reasons matter later) and delete the question,
 with the links to it. Then tell them what follows: regenerate, update the contract
 and its checks if the behavior they prove changed, the test data and the board, tag a new baseline.
+
+If they do not decide, they may want the work to go on with it open: then its `blocks:` is narrowed, to a task, a use case or `nothing`. Change
+it only when they say so, and never propose it just to pass the gate.
 
 ## Done
 

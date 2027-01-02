@@ -42,7 +42,8 @@ Follow [question-format.md](references/question-format.md). Take the next free i
 - **Evidence**: the test, fixture or input that shows it. A failing test name is the best evidence.
 - **Options**: at least one, each with what it changes in the models, the generated code and the test data. Recommend
   one, and say why.
-- `blocks:` the task you were on, and the ones you know depend on it.
+- `blocks:` the task you were on, and the ones you know depend on it. Without a board, links to the use cases it affects, or `all`
+  when you do not know which. You can widen the `blocks:` of a question that exists, and never narrow it: only the person does.
 
 Don't edit the model, even when the fix looks like one line. Don't regenerate.
 

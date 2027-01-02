@@ -185,13 +185,17 @@ message says another. If every worker of a row is out, tell the person, schedule
 ## Exit
 
 The flow is done when every task is `[x]` or `[!]`, every slice review is `[x]`, the full suite is green on
-`afk/<flow>`, and no question of this flow is open. Then:
+`afk/<flow>`, and no question of this flow is open: one whose `blocks:` names a task of this board, links a use case of the
+iteration, or is `all`, missing or unreadable. Those of `nothing` do not count. Then:
 
 1. Run the check mode of the tasks skill (`zenwave-tasks-from-code-and-models` or `zenwave-tasks-from-models`);
    anything it finds is a new task, and the loop goes on.
-2. Archive the board (`docs/tasks/<flow>-<baseline>.md`), commit it in `integration`, remove the leftover clones.
+2. Archive the board (`docs/tasks/<flow>-<baseline>.md`), commit it in `integration`, remove the leftover clones. Never while
+   a question names one of its tasks: the id would point to nothing, and the next board can have the same one.
 3. Report: tasks done and by whom, questions and their decisions, items proposed for the backlog, suite results, what
    only a person can check. Tell them to review and merge: `git merge --no-ff -S afk/<flow>`. The session can close
    until the next flow.
 
-Blocked tasks or open questions of this flow mean it is not done: say what waits on the person.
+Blocked tasks or open questions of this flow mean it is not done: say what waits on the person. To close without
+deciding one, propose the change of its `blocks:` from the task to the use case it affects, which then stops the next iteration that has it,
+or to `nothing`. The person makes that change, never you: an agent can widen `blocks:` and not narrow it.

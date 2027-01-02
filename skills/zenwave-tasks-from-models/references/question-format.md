@@ -22,7 +22,6 @@ ADR, when the reasons matter later, and its file is deleted. If nothing of it is
 
 status: open
 found by: T-08, implementer (claude sonnet), 2026-11-06
-iteration: 01-place-an-order
 blocks: T-08, T-09
 
 ## Problem
@@ -50,11 +49,30 @@ Recommendation: A, it keeps the reservation per line that releaseStock already r
 |---|---|
 | `status:` | always `open`: when a person decides, the answer goes to the spec and the file is deleted |
 | `found by:` | the task id (or the skill) that found it, the agent and model, the date |
-| `iteration:` | the iteration it belongs to; `all` when it touches every one |
-| `blocks:` | the task ids (or the step, before there is a board) that cannot go on until it is decided; the orchestrator marks the tasks `[!]` with `blocked: Q-<nn>` |
+| `blocks:` | what cannot go on until it is decided, see below. Required |
 | Problem | what is undecided; in a model gap, the model lines that cannot express the behavior, each one a link to its line (see below) |
 | Evidence | the test, fixture or input that shows it |
 | Options | at least one, each with what it changes in models, generated code and test data |
+
+**What `blocks:` says.** A question does not name its iteration: an iteration is a list of use cases, so which ones it stops
+follows from here.
+
+| Value | What it stops |
+|---|---|
+| links to use cases, `[Book a slot](../use-cases/01-book-a-slot.md)` | the approval of every iteration that has one of them, also of one created later |
+| task ids, `T-08, T-09` | only those tasks and the ones that depend on them: the orchestrator marks them `[!]` with `blocked: Q-<nn>` |
+| `all` | the approval of any iteration |
+| `nothing` | nobody: it is open, and no iteration waits for it |
+
+Use cases and tasks can go together, separated by commas; `all` and `nothing` go alone. Before there is a board, name the use
+cases. If you do not know which ones are affected, write `all`.
+
+**An agent can widen `blocks:`, never narrow it.** Only the person does, and that is how they approve an iteration with a question
+open on purpose: they change it to a task or to `nothing`, and the commit says who and when.
+
+`nothing` is not a place to leave work: someone still has to decide it. "We will see, for now it is not done" is already a decision, and goes
+to "Not now" of `docs/scope.md`. It stays a question only if someone who reads the spec would not know what the system does.
+Work that no model asks for goes in `docs/backlog.md`.
 
 **Every model line is a link**, so the person reviewing the question lands on it with one click, in the IDE and on
 GitHub: the text is `file:line`, the target is the path relative to the question file, with `#L<line>`.

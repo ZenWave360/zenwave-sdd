@@ -1,7 +1,7 @@
 ---
 name: zenwave-gate-check
 disable-model-invocation: true
-description: Run the checklist of the gate between the HITL and the AFK loops of one iteration - an approved verification contract with a check for every guarantee, models lint clean, no open questions, generated code up to date, test data that loads and covers every task, a `docs/project.md` that records where the test data is, how long the full suite takes and which tests fail at the baseline, a board that parses as a DAG, covers every outcome and guarantee, and points at real model lines, the AFK configuration and worker CLIs in place, a clean tree - and report each item with its evidence, so the person can decide and tag the baseline. Read-only. Use when the person thinks an iteration is ready to hand to the agents.
+description: Run the checklist of the gate between the HITL and the AFK loops of one iteration - an approved verification contract with a check for every guarantee, models lint clean, no open question that stops it, generated code up to date, test data that loads and covers every task, a `docs/project.md` that records where the test data is, how long the full suite takes and which tests fail at the baseline, a board that parses as a DAG, covers every outcome and guarantee, and points at real model lines, the AFK configuration and worker CLIs in place, a clean tree - and report each item with its evidence, so the person can decide and tag the baseline. Read-only. Use when the person thinks an iteration is ready to hand to the agents.
 ---
 
 # Gate check
@@ -26,8 +26,14 @@ wrong and how to fix it, or 👤 for what only the person can confirm.
    was decided about each, or as 👤 when you find no decision.
 2. **The models agree**: every command, event and view of the event models exists in its ZDL. With a ZFL: every
    `@zdl(...)` path resolves, its commands and events exist, every `@compensates(x)` names a command.
-3. **No open questions** of this iteration in `docs/questions/` (with `iteration:` this one or `all`), or each one
-   is listed as blocking named tasks. ❌ when a closed one is still there: its answer goes to the spec or an ADR, and the file is deleted.
+3. **No open question stops this iteration.** Read `blocks:` in every `docs/questions/Q-*.md`. ❌ for each one that is `all`, that
+   links a use case of this iteration, or whose `blocks:` is missing or is neither links to use cases, task ids, `all` nor `nothing`.
+   It is decided with `zenwave-grill-models`, or the person narrows its `blocks:`; never propose to narrow it just to pass. 👤 for the rest,
+   those of tasks and of `nothing`: list them, so the person knows what they leave open. ❌ when a closed one is still there: its
+   answer goes to the spec or an ADR, and the file is deleted.
+   **No loose doubt in the models**: `grep -n "TODO(question)"` in the models of the iteration. ❌ for each one without `Q-<nn>`
+   (decide it and remove the comment, or write the question; several small ones can share one), and for each one whose
+   question file no longer exists. With its question, what `blocks:` says counts.
 4. 👤 **Challenged**: the person ran `zenwave-grill-models` on the current models and the frontier was empty.
 5. 👤 **Projections reviewed**: diagrams, sequence diagrams per branch, state machines, API contracts.
 
