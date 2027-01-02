@@ -66,6 +66,8 @@ Every sentence is written in the lines that the slide cites, or follows from the
   members" is not "a lower price".
 - Keep the condition and the exception of a line. If it says "for reference books it is one day", a sentence about all the books is false: say which
   ones, or leave it out.
+- No judgement of size or ease that the lines do not make. Tell the fact: "the form has four fields", not "the form asks for little".
+- "One" and "at most one" are not the same. "A copy has one open loan" is false for a copy on the shelf: say "never more than one".
 - Words that cover everything need a source that does too: *only*, *always*, *never*, *all*, *the same*, *two things change*. Most times the sentence
   is as good without them.
 - A sentence that compares two things, or that repeats something from another slide, needs the lines of both in its `source`.
