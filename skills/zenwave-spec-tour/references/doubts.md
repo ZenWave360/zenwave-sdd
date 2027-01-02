@@ -17,21 +17,22 @@ many: at most 6, the most important first. If there are none, say so and write n
 ---
 language: en
 ---
-# Doubts of Book a slot
+# Doubts of Borrow a book
 
-## The same person can book the same slot twice
+## A book on the last day can be kept for somebody else
 - kind: unsaid
 - for: both
-- at: Citizen.NewBooking/Bookings.BookingService.bookSlot
-- source: models/bookings.zdl#225-231
-- looked: rules (Booking), ADR 0001, G1, G3
+- at: Reader.NewReservation/Loans.ReservationService.reserveBook
+- source: models/loans.zdl#61-66
+- looked: rules (Reservation), ADR 0002, G1
 - foundBy: <the model or person that found it>
 
-No rule refuses a second booking of the same person. They would take places from others.
+No rule says what happens to a reservation when the loan before it is extended. Both readers would be told that the book is theirs.
 ```
 
-- The title is a fact, not a question. The text is one or two sentences: what is not said, and what would happen.
-- `for` is `stakeholder` when it changes what people see or may do, `architect` when it changes how it is built, or `both`. Without
-  names of code, except for the architect.
+- The title is a fact, not a question, and is read aloud: everyday words, without names of code, for the architect too. The text
+  is one or two sentences: what is not said, and what would happen.
+- `for` is `stakeholder` when it changes what people see or may do, `architect` when it changes how it is built, or `both`. Only the text
+  of a doubt for the architect can have names of code.
 - `at` is where on the map it is noticed, and `source` the lines that show the gap. Both decide on which slide it appears.
 - `looked` is where you searched for the answer.

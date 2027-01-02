@@ -1,12 +1,12 @@
 ---
 name: zenwave-spec-tour
-description: Write the Spec Tour of a use case - a short story of 8 to 12 slides over the navigation map, one for a stakeholder and one for an architect, plus the doubts that the spec leaves open - as Markdown files that ZenWave Platform for VS Code plays. Use when the person wants to understand, present or validate a spec that somebody else (or an agent) wrote, or asks for a tour, a walkthrough or a presentation of a use case.
+description: Write the Spec Tour of a use case - a story of about five minutes, told slide by slide over the navigation map, one for a stakeholder and one for an architect, plus the doubts that the spec leaves open - as Markdown files that ZenWave Platform for VS Code plays. Use when the person wants to understand, present or validate a spec that somebody else (or an agent) wrote, or asks for a tour, a walkthrough or a presentation of a use case.
 ---
 
 # Spec Tour
 
 A person is about to approve a spec that they did not write. The tour shows it to them slide by slide, over the map of
-the screens, and stops them where something has no origin or is not said. The spec always wins over the tour: deleting
+the screens, read by a voice or on the screen, and points at what has no origin or is not said. The spec always wins over the tour: deleting
 the tour loses no decision.
 
 It has to be quick. One use case, a few minutes, no interview.
@@ -55,7 +55,9 @@ Write in the language of the spec, or in the one the person asks for.
 
 ## 3. Check it
 
-Every id, path and line must exist. Read again the lines each slide cites, and correct the slide when they do not say it.
+Every id, path and line must exist. Then go through each story sentence by sentence, with the lines its slide cites: a sentence that is
+neither written there nor follows from them goes. An agent with a clean context does this better than the author. The summary of a slide says nothing that
+its narration does not, and no narration is over 100 words, except the opening.
 The person opens the use case in VS Code and runs **ZenWave: Open Spec Tour**; the last slide lists what is wrong in the
 files. When they give you those problems, correct them.
 
